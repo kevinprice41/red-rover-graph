@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Projector, runtime, and gateway</title>
+  <desc id="desc">Documents enter a queue. The projector writes loom. The runtime writes knowledge. The gateway is the only read path.</desc>
+  <rect width="1100" height="560" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Three processes, one namespace</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">Namespace knowledge holds the projector, the semantic runtime, and the gateway. ClickHouse stays in data.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="110" width="200" height="80" rx="8" fill="#4a5560"/>
+    <text x="60" y="145" font-size="14" font-weight="650" fill="#ffffff">Document buckets</text>
+    <text x="60" y="168" font-size="12" fill="#e4e8ec">foundation/ and products/</text>
+
+    <rect x="280" y="110" width="180" height="80" rx="8" fill="#5c4d7a"/>
+    <text x="300" y="145" font-size="14" font-weight="650" fill="#ffffff">Change queue</text>
+    <text x="300" y="168" font-size="12" fill="#e6e0f0">S3 events, one SQS</text>
+
+    <rect x="500" y="110" width="200" height="80" rx="8" fill="#1f3b57"/>
+    <text x="520" y="145" font-size="14" font-weight="650" fill="#ffffff">Projector</text>
+    <text x="520" y="168" font-size="12" fill="#d5e4f2">Only writer of loom</text>
+
+    <rect x="740" y="110" width="200" height="80" rx="8" fill="#2c5274"/>
+    <text x="760" y="145" font-size="14" font-weight="650" fill="#ffffff">ClickHouse loom</text>
+    <text x="760" y="168" font-size="12" fill="#d5e4f2">Records and asserted edges</text>
+
+    <rect x="500" y="250" width="200" height="80" rx="8" fill="#3d6b4f"/>
+    <text x="520" y="285" font-size="14" font-weight="650" fill="#ffffff">Semantic runtime</text>
+    <text x="520" y="308" font-size="12" fill="#dceee3">SHACL · OWL-RL · reconcile</text>
+
+    <rect x="740" y="250" width="200" height="80" rx="8" fill="#3f6f8c"/>
+    <text x="760" y="285" font-size="14" font-weight="650" fill="#ffffff">ClickHouse knowledge</text>
+    <text x="760" y="308" font-size="12" fill="#dceaf3">Findings and observations</text>
+
+    <rect x="500" y="390" width="200" height="80" rx="8" fill="#8a5a2b"/>
+    <text x="520" y="425" font-size="14" font-weight="650" fill="#ffffff">Semantic gateway</text>
+    <text x="520" y="448" font-size="12" fill="#f3e6d6">MCP · REST · SPARQL · JSON-LD</text>
+
+    <rect x="740" y="390" width="200" height="80" rx="8" fill="#4a5560"/>
+    <text x="760" y="425" font-size="14" font-weight="650" fill="#ffffff">apps and agents</text>
+    <text x="760" y="448" font-size="12" fill="#e4e8ec">Read tools only</text>
+
+    <text x="40" y="520" font-size="13" fill="#1b2430">The runtime scratch graph is emptied after each job. A restart loses scratch and keeps every ClickHouse row.</text>
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+platformRevision: env-184
+factoryRelease: "2026.12"
+solutions: [network, storage, eks]
+contracts:
+  - PLAT-EKS
+  - PLAT-CLICKHOUSE

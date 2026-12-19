@@ -1,0 +1,117 @@
+schemaVersion: "1.0"
+classes:
+  PlatformDecision:
+    collection: decisions
+    view: world
+    envelope: [id, type, name, status, schemaVersion, dependsOn]
+    headings: [rule, rationale, archetypes]
+    tables:
+      archetypes: [archetype, obligation]
+  StackContract:
+    collection: stack
+    view: world
+    envelope: [id, type, name, status, schemaVersion, dependsOn]
+    headings: [boundary, provides]
+    tables:
+      provides: [name, guarantee]
+  Workflow:
+    collection: sdlc
+    view: world
+    envelope: [id, type, name, status, schemaVersion, targets]
+    headings: [entry, skills, tools]
+  Primitive:
+    collection: design-system
+    view: world
+    envelope: [id, type, name, status, schemaVersion]
+    headings: [tokens, states]
+  Product:
+    collection: product
+    view: world
+    envelope: [id, type, name, schemaVersion, factoryRelease, platformRevision]
+  DiscoveryRun:
+    collection: discovery
+    view: design
+    envelope: [id, type, name, status, schemaVersion, cites]
+    headings: [question, findings]
+    tables:
+      findings: [id, statement, evidence]
+  SourceEvidence:
+    collection: evidence
+    view: design
+    envelope: [id, type, name, status, schemaVersion, supports]
+    headings: [origin, excerpt]
+  Requirement:
+    collection: requirements
+    view: design
+    envelope: [id, type, name, status, schemaVersion, supportedBy, realizedBy]
+    headings: [behavior, acceptance]
+    tables:
+      acceptance: [id, given, when, then]
+  DesignFlow:
+    collection: product-design
+    view: design
+    envelope: [id, type, name, status, schemaVersion, satisfies, uses]
+    headings: [behavior, states]
+    tables:
+      states: [state, actor, screen, action]
+  ComponentContract:
+    collection: components
+    view: design
+    envelope: [id, type, name, status, schemaVersion, extends]
+    headings: [states]
+    tables:
+      states: [state, eligibility, renders]
+  DomainOperation:
+    collection: domain
+    view: design
+    envelope: [id, type, name, status, schemaVersion, allocatedTo, constrainedBy]
+    headings: [entity, operation, effect]
+  Service:
+    collection: services
+    view: design
+    envelope: [id, type, name, status, schemaVersion, constrainedBy, runsOn]
+    headings: [archetype, repository]
+  ArchitectureDecision:
+    collection: architecture
+    view: design
+    envelope: [id, type, name, status, schemaVersion, archetype, informedBy, conformsTo, guides]
+    headings: [decision, rationale, consequences]
+  Specification:
+    collection: specifications
+    view: design
+    envelope: [id, type, name, status, schemaVersion, realizes, runsOn, authentication]
+    headings: [outcomes]
+    tables:
+      outcomes: [state, result, effect]
+  BuildTask:
+    collection: work
+    view: design
+    envelope: [id, type, name, status, schemaVersion, implements, dependsOn]
+    headings: [doneWhen, order]
+  CodeSymbol:
+    collection: code-symbols
+    view: runtime
+    envelope: [id, type, name, status, schemaVersion, path, symbol, revision, sourceSha256, implementsSpec]
+    headings: [implementsSpec]
+  TestEvidence:
+    collection: tests
+    view: runtime
+    envelope: [id, type, name, status, schemaVersion, verifies]
+    headings: [procedure, result]
+  Change:
+    collection: changes
+    view: runtime
+    envelope: [id, type, name, status, schemaVersion, guidedBy, shipsIn]
+    headings: [revision, summary]
+  Release:
+    collection: releases
+    view: runtime
+    envelope: [id, type, name, status, schemaVersion, measuredBy]
+    headings: [build, environment, changes]
+    tables:
+      changes: [id, summary]
+  ProductionSignal:
+    collection: signals
+    view: runtime
+    envelope: [id, type, name, status, schemaVersion, informs]
+    headings: [measure, observation]

@@ -1,0 +1,24 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rr: <https://red-rover.local/vocab#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+# First-install shapes. The runtime also evaluates the same rules in process
+# so a finding still appears when a hydrated graph uses hub URNs.
+
+rr:PublicApiAuthenticationShape a sh:NodeShape ;
+  sh:name "public-api-authentication" ;
+  sh:targetClass rr:Specification ;
+  sh:property [
+    sh:path rr:observedListener ;
+    sh:hasValue "authenticated" ;
+    sh:severity sh:Violation ;
+    sh:message "A public API requires authentication."
+  ] .
+
+rr:AcceptanceVerifiedShape a sh:NodeShape ;
+  sh:name "acceptance-verified" ;
+  sh:targetClass rr:Requirement ;
+  sh:property [
+    sh:path rr:status ;
+    sh:severity sh:Warning
+  ] .

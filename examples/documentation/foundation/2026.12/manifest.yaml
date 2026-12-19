@@ -1,0 +1,5 @@
+factoryRelease: "2026.12"
+schemaVersion: "1.0"
+identity: "doc:{corpus}:{scope}:{localId}"
+vocabulary: ontology/relations.yaml
+types: ontology/types.yaml

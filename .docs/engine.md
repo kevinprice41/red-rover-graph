@@ -1,0 +1,118 @@
+# Dynamic knowledge engine
+
+The engine constructs the asserted graph from hub documents, records observations from the cluster, validates a generation, derives the triples the ontology allows, and reconciles the three views.
+
+## 1. Construction
+
+### Projector
+
+The projector parses the address, the envelope, and the registered sections. It leaves prose extraction off.
+
+The review profile runs one projector replica. Publishing a generation is one pointer move. An empty-database rebuild uses the same image with argument `rebuild`, and it runs only while the Deployment is scaled to zero.
+
+![Generation pointer](visuals/generation.svg)
+
+| Event | Action |
+| --- | --- |
+| Product document created or updated | Replace that document’s rows, re-resolve edges, publish when foundation targets resolve |
+| Product document removed | Drop its rows. Incoming edges become unresolved |
+| `product.md` pin changed | Reconcile the product against the new foundation generation |
+| Factory prefix written | Project that release, then products pinned to it |
+| Platform revision written | Project that revision. A dropped `runsOn` contract holds the product generation |
+| Foreign key | Record `path.foreign`. Leave documents in place |
+
+Row keys for one document:
+
+```text
+{hubId}#record#{generation}
+{hubId}#edge#{predicate}#{objectId}#{generation}
+{hubId}#child#{childId}#{generation}
+{hubId}#knowledge#{generation}
+```
+
+### Observers
+
+Two observers run inside the semantic runtime. They write `knowledge.observations`. They do not move the pointer.
+
+| Observer | Evidence | Observation |
+| --- | --- | --- |
+| Cluster | Deployments, Services, and Ingresses in `apps` | `red-rover:observedListener` on the hub id named by `red-rover.io/knowledge-id` |
+| Decision | `audit.otel_logs` rows with `red-rover.record=audit` | `red-rover:observedDecision` on the resource attribute |
+
+A workload without `red-rover.io/knowledge-id` produces no observation. The decision observer ignores lines whose action is `reconcile`.
+
+## 2. Validation
+
+The projector decides whether a generation may become current. `reference.foundation` and `conformance.*` hold the generation.
+
+The runtime evaluates `shapes.ttl` on the hydrated generation after the pointer has moved. A shape that fails with `public-api-authentication` or `acceptance-verified` becomes a finding on the current generation.
+
+## 3. Reasoning
+
+OWL-RL runs on the hydrated subgraph after SHACL. The runtime does not materialize inverse predicates or the transitive closure of `dependsOn`.
+
+The review profile recomputes the whole generation’s derived set. The validation row is inserted last. The gateway treats derived data as ready when that row’s `recorded_at` is at or after the pointer’s `publishedAt`.
+
+### When a recompute runs
+
+| Trigger | Scope |
+| --- | --- |
+| Pointer move for a product | That product’s new generation, in full |
+| New observation | The current generation, in full |
+| Schedule | `RECONCILE_INTERVAL`, one minute in this profile |
+
+`HYDRATION_MAX_TRIPLES` bounds the load. A generation that exceeds it fails the job and keeps the previous derived set.
+
+## 4. Reconciliation
+
+![Reconciliation](visuals/reconciliation.svg)
+
+| Code | Written when |
+| --- | --- |
+| `reconciliation.policy` | A shape tied to a platform decision fails |
+| `reconciliation.drift` | Design and a runtime observation name different values |
+| `reconciliation.conflict` | Two asserted triples contradict a shape |
+| `reconciliation.missing` | An approved requirement has no required runtime edge |
+| `inference.classification` | OWL-RL added `red-rover:classifiedAs` |
+
+### Worked policy discrepancy
+
+| View | Assertion |
+| --- | --- |
+| World | `ADR-PUBLIC-API`. A public API requires authentication. |
+| Design | `SPEC-02` names OAuth and `runsOn` `PLAT-EKS`. |
+| Runtime | Cluster observation on `SPEC-02`: `unauthenticated`. |
+| Derived | Finding `reconciliation.policy`, predicate `red-rover:violates`. |
+
+### Worked design chain
+
+```text
+SYM-04     implementsSpec  SPEC-02
+SPEC-02    realizes        FLOW-02
+FLOW-02    satisfies       REQ-02
+REQ-02     acceptance      AC-1
+TEST-02    verifies        REQ-02.AC-1
+ADR-007    conformsTo      doc:foundation:2026.12:ADR-OWNERSHIP
+SPEC-02    runsOn          doc:foundation:env-184:PLAT-EKS
+```
+
+That walk is asserted data. The example corpus is under [examples/documentation](../examples/documentation/).
+
+## 5. Hydration
+
+1. Read the generation the job names.
+2. Load asserted triples and the foundation records those triples cite.
+3. Load observations for those subjects.
+4. Refuse the job when the triple count would exceed `HYDRATION_MAX_TRIPLES`.
+5. Run SHACL, then OWL-RL, then reconciliation.
+6. Replace the derived set. Insert the validation row last.
+7. Delete the scratch store.
+
+## 6. Failure
+
+| Failure | Pointer | Derived set | Caller sees |
+| --- | --- | --- | --- |
+| Projector retrying | Stays | Stays | Previous generation |
+| Foundation target missing | Stays | Stays | Previous generation |
+| Runtime job failed | Already moved | Previous derived set | Asserted tools work. Derived tools return pending |
+| Hydration bound | Already moved | Previous derived set | `hydration.bound` |

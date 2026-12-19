@@ -1,0 +1,43 @@
+# Red Rover graph
+
+Semantic knowledge engine for a Red Rover environment. Documents on the lake are the authority. The projector writes the asserted graph. The semantic runtime writes findings. The gateway is the read path.
+
+Start at [`.docs/README.md`](.docs/README.md). The drawings are in [`.docs/visuals/`](.docs/visuals/README.md).
+
+![Three views](.docs/visuals/three-views.svg)
+
+## What lives here
+
+| Path | Contents |
+| --- | --- |
+| [`.docs/`](.docs/) | Migrated and expanded design |
+| [`src/redrover_graph/`](src/redrover_graph/) | Projector, runtime, and gateway |
+| [`ontology/`](ontology/) | Factory vocabulary, shapes, and policy |
+| [`examples/`](examples/) | Store-pickup corpus used by the tests |
+| [`docker/`](docker/) | One `linux/arm64` image for all three processes |
+| [`.github/workflows/`](.github/workflows/) | CI, release, and GitOps promotion |
+
+Cluster manifests, ClickHouse migrations, and network policy live in `red-rover-gitops`. Buckets, the change queue, and Pod Identity live in `red-rover-platform`.
+
+## Processes
+
+| Process | Command | Writes |
+| --- | --- | --- |
+| Projector | `python -m redrover_graph projector` | `loom` and `current.json` |
+| Semantic runtime | `python -m redrover_graph runtime` | `knowledge` |
+| Semantic gateway | `python -m redrover_graph gateway` | Nothing in the graph |
+
+The cluster service is `semantic-gateway.knowledge.svc:8080`. There is no public ingress.
+
+## Local
+
+```sh
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+LAKE_ROOT=examples ONTOLOGY_DIR=ontology .venv/bin/python -m redrover_graph project
+```
+
+## Deploy
+
+Push to `main` or run **promote** in GitHub Actions. The workflow publishes a `linux/arm64` image to the tenant platform ECR repository and opens a GitOps pull request. Flux applies namespace `knowledge`. See [`.docs/deploy.md`](.docs/deploy.md).

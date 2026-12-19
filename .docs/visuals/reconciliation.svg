@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" role="img" aria-labelledby="title desc">
+  <title id="title">Policy discrepancy across three views</title>
+  <desc id="desc">World requires authentication. Design names OAuth. Runtime observes an unauthenticated listener. The engine writes a finding.</desc>
+  <rect width="1100" height="480" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Reconciliation writes a finding, not a document</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The generation pointer has already moved. Markdown stays unchanged until an author edits it.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="110" width="240" height="180" rx="10" fill="#1f3b57"/>
+    <text x="60" y="146" font-size="15" font-weight="650" fill="#ffffff">World</text>
+    <text x="60" y="178" font-size="13" fill="#d5e4f2">ADR-PUBLIC-API</text>
+    <text x="60" y="202" font-size="13" fill="#d5e4f2">A public API requires</text>
+    <text x="60" y="222" font-size="13" fill="#d5e4f2">authentication.</text>
+
+    <rect x="300" y="110" width="240" height="180" rx="10" fill="#3d6b4f"/>
+    <text x="320" y="146" font-size="15" font-weight="650" fill="#ffffff">Design</text>
+    <text x="320" y="178" font-size="13" fill="#dceee3">SPEC-02</text>
+    <text x="320" y="202" font-size="13" fill="#dceee3">authentication: oauth2</text>
+    <text x="320" y="222" font-size="13" fill="#dceee3">runsOn PLAT-EKS</text>
+
+    <rect x="560" y="110" width="240" height="180" rx="10" fill="#8a5a2b"/>
+    <text x="580" y="146" font-size="15" font-weight="650" fill="#ffffff">Runtime</text>
+    <text x="580" y="178" font-size="13" fill="#f3e6d6">observedListener</text>
+    <text x="580" y="202" font-size="13" fill="#f3e6d6">unauthenticated</text>
+    <text x="580" y="222" font-size="13" fill="#f3e6d6">evidence: ingress UID</text>
+
+    <rect x="820" y="110" width="240" height="180" rx="10" fill="#5c4d7a"/>
+    <text x="840" y="146" font-size="15" font-weight="650" fill="#ffffff">Derived</text>
+    <text x="840" y="178" font-size="13" fill="#e6e0f0">reconciliation.policy</text>
+    <text x="840" y="202" font-size="13" fill="#e6e0f0">red-rover:violates</text>
+    <text x="840" y="222" font-size="13" fill="#e6e0f0">ADR-PUBLIC-API</text>
+
+    <text x="40" y="340" font-size="14" fill="#1b2430">get_validation and get_context return the finding. get_neighborhood still returns asserted edges only.</text>
+    <text x="40" y="368" font-size="14" fill="#1b2430">The runtime also emits one audit line: action reconcile, decision violation. The decision observer ignores that action.</text>
+    <text x="40" y="412" font-size="13" fill="#5b6775">Store-pickup example: SPEC-02 is the specification. An unlabeled workload produces no observation.</text>
+  </g>
+</svg>

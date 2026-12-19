@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+  <title id="title">Generation pointer</title>
+  <desc id="desc">Generation 41 stays readable while generation 42 is built. The pointer moves only when foundation targets resolve.</desc>
+  <rect width="1100" height="420" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">A generation is a pointer move</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">Keys include the generation. Readers of the previous generation keep working until current.json moves.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="110" width="300" height="200" rx="10" fill="#1f3b57"/>
+    <text x="60" y="148" font-size="16" font-weight="650" fill="#ffffff">Generation 41 · live</text>
+    <text x="60" y="180" font-size="13" fill="#d5e4f2">FLOW-02 keys · 41</text>
+    <text x="60" y="204" font-size="13" fill="#d5e4f2">REQ-02 keys · 41</text>
+    <text x="60" y="228" font-size="13" fill="#d5e4f2">current.json = 41</text>
+    <text x="60" y="270" font-size="12" fill="#d5e4f2">Gateway serves these rows</text>
+
+    <rect x="400" y="110" width="300" height="200" rx="10" fill="#3d6b4f"/>
+    <text x="420" y="148" font-size="16" font-weight="650" fill="#ffffff">Generation 42 · building</text>
+    <text x="420" y="180" font-size="13" fill="#dceee3">New object versions</text>
+    <text x="420" y="204" font-size="13" fill="#dceee3">Record and edge rows written</text>
+    <text x="420" y="228" font-size="13" fill="#dceee3">Invisible until publish</text>
+    <text x="420" y="270" font-size="12" fill="#dceee3">Hold if foundation targets fail</text>
+
+    <rect x="760" y="110" width="300" height="200" rx="10" fill="#8a5a2b"/>
+    <text x="780" y="148" font-size="16" font-weight="650" fill="#ffffff">Pointer move</text>
+    <text x="780" y="180" font-size="13" fill="#f3e6d6">current.json = 42</text>
+    <text x="780" y="204" font-size="13" fill="#f3e6d6">Runtime recomputes derived set</text>
+    <text x="780" y="228" font-size="13" fill="#f3e6d6">Validation row written last</text>
+    <text x="780" y="270" font-size="12" fill="#f3e6d6">Asserted tools do not wait</text>
+
+    <text x="40" y="360" font-size="13" fill="#1b2430">documentation/projections/product/{productId}/current.json</text>
+    <text x="40" y="384" font-size="13" fill="#5b6775">A logged projection failure retries. It does not move the pointer.</text>
+  </g>
+</svg>

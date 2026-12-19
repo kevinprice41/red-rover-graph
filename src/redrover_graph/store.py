@@ -1,0 +1,415 @@
+"""Projection and knowledge store. Memory for tests; ClickHouse in the cluster."""
+
+from __future__ import annotations
+
+import json
+import threading
+import uuid
+from copy import deepcopy
+from datetime import UTC, datetime
+from typing import Any, Protocol
+
+from redrover_graph.config import Settings
+from redrover_graph.identity import child_key, edge_key, knowledge_key, record_key
+
+
+def utcnow() -> str:
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+class Store(Protocol):
+    def ensure_schema(self) -> None: ...
+    def put_record(self, row: dict[str, Any]) -> None: ...
+    def put_edge(self, row: dict[str, Any]) -> None: ...
+    def put_chunk(self, row: dict[str, Any]) -> None: ...
+    def put_code(self, row: dict[str, Any]) -> None: ...
+    def records(self, generation: int, product_id: str | None = None) -> list[dict[str, Any]]: ...
+    def edges(self, generation: int, product_id: str | None = None) -> list[dict[str, Any]]: ...
+    def record(self, hub: str, generation: int) -> dict[str, Any] | None: ...
+    def replace_derived(self, product_id: str, generation: int, payload: dict[str, Any]) -> None: ...
+    def append_observation(self, row: dict[str, Any]) -> None: ...
+    def observations(self, environment_id: str) -> list[dict[str, Any]]: ...
+    def findings(self, product_id: str, generation: int) -> list[dict[str, Any]]: ...
+    def assertions(self, product_id: str, generation: int) -> list[dict[str, Any]]: ...
+    def validation(self, product_id: str, generation: int) -> dict[str, Any] | None: ...
+    def search(self, query: str, generation: int, product_id: str) -> list[dict[str, Any]]: ...
+    def ping(self) -> bool: ...
+
+
+class MemoryStore:
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.record_rows: dict[str, dict[str, Any]] = {}
+        self.edge_rows: dict[str, dict[str, Any]] = {}
+        self.chunk_rows: dict[str, dict[str, Any]] = {}
+        self.code_rows: dict[str, dict[str, Any]] = {}
+        self.observation_rows: list[dict[str, Any]] = []
+        self.assertion_rows: list[dict[str, Any]] = []
+        self.finding_rows: list[dict[str, Any]] = []
+        self.validation_rows: dict[tuple[str, int], dict[str, Any]] = {}
+
+    def ensure_schema(self) -> None:
+        return None
+
+    def ping(self) -> bool:
+        return True
+
+    def put_record(self, row: dict[str, Any]) -> None:
+        key = record_key(row["id"], int(row["generation"]))
+        with self._lock:
+            self.record_rows[key] = deepcopy(row)
+            for child in row.get("children") or []:
+                self.record_rows[child_key(row["id"], child["id"], int(row["generation"]))] = child
+
+    def put_edge(self, row: dict[str, Any]) -> None:
+        key = edge_key(row["subject"], row["relation"], row["object"], int(row["generation"]))
+        with self._lock:
+            self.edge_rows[key] = deepcopy(row)
+
+    def put_chunk(self, row: dict[str, Any]) -> None:
+        key = knowledge_key(row["id"], int(row["generation"]))
+        with self._lock:
+            self.chunk_rows[key] = deepcopy(row)
+
+    def put_code(self, row: dict[str, Any]) -> None:
+        with self._lock:
+            self.code_rows[f"{row['id']}#{row['generation']}"] = deepcopy(row)
+
+    def records(self, generation: int, product_id: str | None = None) -> list[dict[str, Any]]:
+        rows = [row for row in self.record_rows.values() if int(row.get("generation", generation)) == generation and "parent" not in row]
+        if product_id:
+            rows = [
+                row
+                for row in rows
+                if row["id"].startswith(f"doc:product:{product_id}:")
+                or row["id"].startswith("doc:foundation:")
+            ]
+        return deepcopy(rows)
+
+    def edges(self, generation: int, product_id: str | None = None) -> list[dict[str, Any]]:
+        rows = [row for row in self.edge_rows.values() if int(row["generation"]) == generation]
+        if product_id:
+            rows = [
+                row
+                for row in rows
+                if row["subject"].startswith(f"doc:product:{product_id}:")
+                or row["subject"].startswith("doc:foundation:")
+            ]
+        return deepcopy(rows)
+
+    def record(self, hub: str, generation: int) -> dict[str, Any] | None:
+        row = self.record_rows.get(record_key(hub, generation))
+        return deepcopy(row) if row else None
+
+    def replace_derived(self, product_id: str, generation: int, payload: dict[str, Any]) -> None:
+        with self._lock:
+            self.assertion_rows = [
+                row
+                for row in self.assertion_rows
+                if not (row["product_id"] == product_id and int(row["generation"]) == generation)
+            ]
+            self.finding_rows = [
+                row
+                for row in self.finding_rows
+                if not (row["product_id"] == product_id and int(row["generation"]) == generation)
+            ]
+            self.assertion_rows.extend(deepcopy(payload.get("assertions") or []))
+            self.finding_rows.extend(deepcopy(payload.get("findings") or []))
+            if payload.get("validation"):
+                self.validation_rows[(product_id, generation)] = deepcopy(payload["validation"])
+
+    def append_observation(self, row: dict[str, Any]) -> None:
+        with self._lock:
+            self.observation_rows.append(deepcopy(row))
+
+    def observations(self, environment_id: str) -> list[dict[str, Any]]:
+        return deepcopy([row for row in self.observation_rows if row["environment_id"] == environment_id])
+
+    def findings(self, product_id: str, generation: int) -> list[dict[str, Any]]:
+        return deepcopy(
+            [
+                row
+                for row in self.finding_rows
+                if row["product_id"] == product_id and int(row["generation"]) == generation
+            ]
+        )
+
+    def assertions(self, product_id: str, generation: int) -> list[dict[str, Any]]:
+        return deepcopy(
+            [
+                row
+                for row in self.assertion_rows
+                if row["product_id"] == product_id and int(row["generation"]) == generation
+            ]
+        )
+
+    def validation(self, product_id: str, generation: int) -> dict[str, Any] | None:
+        row = self.validation_rows.get((product_id, generation))
+        return deepcopy(row) if row else None
+
+    def search(self, query: str, generation: int, product_id: str) -> list[dict[str, Any]]:
+        needle = query.lower()
+        hits = []
+        for row in self.chunk_rows.values():
+            if int(row["generation"]) != generation:
+                continue
+            if product_id and product_id not in row["id"] and not row["id"].startswith("doc:foundation:"):
+                continue
+            if needle in row.get("text", "").lower() or needle in row["id"].lower():
+                hits.append({"id": row["id"], "snippet": row.get("text", "")[:240]})
+        return hits
+
+
+class ClickHouseStore(MemoryStore):
+    """ClickHouse-backed store. Memory maps stay as a write-through cache for one process."""
+
+    def __init__(self, settings: Settings):
+        super().__init__()
+        import clickhouse_connect
+
+        self.settings = settings
+        self.client = clickhouse_connect.get_client(
+            host=settings.clickhouse_host,
+            port=settings.clickhouse_port,
+            username=settings.clickhouse_user,
+            password=settings.clickhouse_password,
+        )
+
+    def ping(self) -> bool:
+        try:
+            self.client.query("SELECT 1")
+            self._require_schema()
+            return True
+        except Exception:
+            return False
+
+    def ensure_schema(self) -> None:
+        self._require_schema()
+        self._hydrate_cache()
+
+    def _require_schema(self) -> None:
+        user = self.settings.clickhouse_user
+        tables: list[tuple[str, str]] = []
+        if user in {"loom_writer", "knowledge_writer", "knowledge_reader"}:
+            tables.extend(
+                [
+                    ("loom", "records"),
+                    ("loom", "edges"),
+                    ("loom", "chunks"),
+                    ("loom", "code_index"),
+                ]
+            )
+        if user in {"knowledge_writer", "knowledge_reader"}:
+            tables.extend(
+                [
+                    ("knowledge", "assertions"),
+                    ("knowledge", "observations"),
+                    ("knowledge", "findings"),
+                    ("knowledge", "validations"),
+                ]
+            )
+        for database, table in tables:
+            rows = self.client.query(f"EXISTS TABLE {database}.{table}").result_rows
+            if not rows or int(rows[0][0]) != 1:
+                raise RuntimeError(f"ClickHouse table {database}.{table} is missing; run the GitOps migrate Job")
+
+    def _hydrate_cache(self) -> None:
+        try:
+            if self.settings.clickhouse_user in {"loom_writer", "knowledge_writer", "knowledge_reader"}:
+                for row in self.client.query("SELECT payload FROM loom.records").result_rows:
+                    payload = json.loads(row[0])
+                    MemoryStore.put_record(self, payload)
+                for row in self.client.query("SELECT payload FROM loom.edges").result_rows:
+                    MemoryStore.put_edge(self, json.loads(row[0]))
+                for row in self.client.query("SELECT id, generation, text FROM loom.chunks").result_rows:
+                    MemoryStore.put_chunk(
+                        self, {"id": row[0], "generation": row[1], "text": row[2]}
+                    )
+        except Exception:
+            pass
+        try:
+            if self.settings.clickhouse_user in {"knowledge_writer", "knowledge_reader"}:
+                for row in self.client.query(
+                    "SELECT environment_id, product_id, kind, subject, predicate, object, evidence_ref, observed_at FROM knowledge.observations"
+                ).result_rows:
+                    MemoryStore.append_observation(
+                        self,
+                        {
+                            "observation_id": str(uuid.uuid4()),
+                            "environment_id": row[0],
+                            "product_id": row[1],
+                            "kind": row[2],
+                            "subject": row[3],
+                            "predicate": row[4],
+                            "object": row[5],
+                            "evidence_ref": row[6],
+                            "observed_at": str(row[7]),
+                        },
+                    )
+        except Exception:
+            pass
+
+    def put_record(self, row: dict[str, Any]) -> None:
+        super().put_record(row)
+        key = record_key(row["id"], int(row["generation"]))
+        product_id = row["id"].split(":")[2] if row["id"].startswith("doc:product:") else ""
+        self.client.insert(
+            "loom.records",
+            [[key, row["id"], int(row["generation"]), product_id, row.get("namespace", ""), json.dumps(row), datetime.now(UTC)]],
+            column_names=["key", "id", "generation", "product_id", "namespace", "payload", "recorded_at"],
+        )
+
+    def put_edge(self, row: dict[str, Any]) -> None:
+        super().put_edge(row)
+        key = edge_key(row["subject"], row["relation"], row["object"], int(row["generation"]))
+        product_id = row["subject"].split(":")[2] if row["subject"].startswith("doc:product:") else ""
+        self.client.insert(
+            "loom.edges",
+            [[key, row["subject"], row["relation"], row["object"], int(row["generation"]), product_id, json.dumps(row), datetime.now(UTC)]],
+            column_names=["key", "subject", "predicate", "object", "generation", "product_id", "payload", "recorded_at"],
+        )
+
+    def put_chunk(self, row: dict[str, Any]) -> None:
+        super().put_chunk(row)
+        key = knowledge_key(row["id"], int(row["generation"]))
+        self.client.insert(
+            "loom.chunks",
+            [[key, row["id"], int(row["generation"]), row.get("text", ""), datetime.now(UTC)]],
+            column_names=["key", "id", "generation", "text", "recorded_at"],
+        )
+
+    def put_code(self, row: dict[str, Any]) -> None:
+        super().put_code(row)
+        self.client.insert(
+            "loom.code_index",
+            [[row["id"], int(row["generation"]), row.get("revision", ""), json.dumps(row), datetime.now(UTC)]],
+            column_names=["id", "generation", "revision", "payload", "recorded_at"],
+        )
+
+    def replace_derived(self, product_id: str, generation: int, payload: dict[str, Any]) -> None:
+        super().replace_derived(product_id, generation, payload)
+        env = self.settings.environment_id
+        self.client.command(
+            f"ALTER TABLE knowledge.assertions DELETE WHERE product_id = '{product_id}' AND generation = {generation}"
+        )
+        self.client.command(
+            f"ALTER TABLE knowledge.findings DELETE WHERE product_id = '{product_id}' AND generation = {generation}"
+        )
+        assertions = payload.get("assertions") or []
+        if assertions:
+            self.client.insert(
+                "knowledge.assertions",
+                [
+                    [
+                        row.get("assertion_id") or str(uuid.uuid4()),
+                        env,
+                        product_id,
+                        generation,
+                        row["named_graph"],
+                        row["subject"],
+                        row["predicate"],
+                        row["object"],
+                        row["derivation"],
+                        json.dumps(row.get("evidence") or []),
+                        datetime.now(UTC),
+                    ]
+                    for row in assertions
+                ],
+                column_names=[
+                    "assertion_id",
+                    "environment_id",
+                    "product_id",
+                    "generation",
+                    "named_graph",
+                    "subject",
+                    "predicate",
+                    "object",
+                    "derivation",
+                    "evidence",
+                    "recorded_at",
+                ],
+            )
+        findings = payload.get("findings") or []
+        if findings:
+            self.client.insert(
+                "knowledge.findings",
+                [
+                    [
+                        row.get("finding_id") or str(uuid.uuid4()),
+                        env,
+                        product_id,
+                        generation,
+                        row["code"],
+                        row["subject"],
+                        row["statement"],
+                        json.dumps(row.get("evidence") or []),
+                        row.get("status", "open"),
+                        datetime.now(UTC),
+                    ]
+                    for row in findings
+                ],
+                column_names=[
+                    "finding_id",
+                    "environment_id",
+                    "product_id",
+                    "generation",
+                    "code",
+                    "subject",
+                    "statement",
+                    "evidence",
+                    "status",
+                    "recorded_at",
+                ],
+            )
+        validation = payload.get("validation")
+        if validation:
+            self.client.insert(
+                "knowledge.validations",
+                [[
+                    env,
+                    product_id,
+                    generation,
+                    1 if validation.get("conforms") else 0,
+                    json.dumps(validation.get("report") or []),
+                    datetime.now(UTC),
+                ]],
+                column_names=["environment_id", "product_id", "generation", "conforms", "report", "recorded_at"],
+            )
+
+    def append_observation(self, row: dict[str, Any]) -> None:
+        super().append_observation(row)
+        self.client.insert(
+            "knowledge.observations",
+            [[
+                row.get("observation_id") or str(uuid.uuid4()),
+                row["environment_id"],
+                row.get("product_id", ""),
+                row["kind"],
+                row["subject"],
+                row["predicate"],
+                row["object"],
+                row.get("evidence_ref", ""),
+                datetime.now(UTC),
+            ]],
+            column_names=[
+                "observation_id",
+                "environment_id",
+                "product_id",
+                "kind",
+                "subject",
+                "predicate",
+                "object",
+                "evidence_ref",
+                "observed_at",
+            ],
+        )
+
+
+def open_store(settings: Settings) -> MemoryStore:
+    if settings.store_backend == "clickhouse":
+        store = ClickHouseStore(settings)
+        store.ensure_schema()
+        return store
+    store = MemoryStore()
+    store.ensure_schema()
+    return store

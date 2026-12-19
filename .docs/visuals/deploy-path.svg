@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Actions promotion path</title>
+  <desc id="desc">Actions tests, builds linux/arm64, pushes to tenant ECR, then opens a GitOps pull request. Flux applies namespace knowledge.</desc>
+  <rect width="1100" height="420" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Promotion path</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">GitHub Actions builds the image and opens a GitOps pull request. Flux applies namespace knowledge. The cluster API stays private.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="120" width="180" height="90" rx="8" fill="#1f3b57"/>
+    <text x="58" y="158" font-size="14" font-weight="650" fill="#ffffff">1 · Test</text>
+    <text x="58" y="182" font-size="12" fill="#d5e4f2">pytest and ruff</text>
+
+    <rect x="250" y="120" width="180" height="90" rx="8" fill="#2c5274"/>
+    <text x="268" y="158" font-size="14" font-weight="650" fill="#ffffff">2 · Build</text>
+    <text x="268" y="182" font-size="12" fill="#d5e4f2">linux/arm64 image</text>
+
+    <rect x="460" y="120" width="180" height="90" rx="8" fill="#3d6b4f"/>
+    <text x="478" y="158" font-size="14" font-weight="650" fill="#ffffff">3 · Push</text>
+    <text x="478" y="182" font-size="12" fill="#dceee3">tenant platform ECR</text>
+
+    <rect x="670" y="120" width="180" height="90" rx="8" fill="#8a5a2b"/>
+    <text x="688" y="158" font-size="14" font-weight="650" fill="#ffffff">4 · Scan</text>
+    <text x="688" y="182" font-size="12" fill="#f3e6d6">fail on HIGH/CRITICAL</text>
+
+    <rect x="880" y="120" width="180" height="90" rx="8" fill="#5c4d7a"/>
+    <text x="898" y="158" font-size="14" font-weight="650" fill="#ffffff">5 · Promote</text>
+    <text x="898" y="182" font-size="12" fill="#e6e0f0">GitOps pull request</text>
+
+    <text x="40" y="260" font-size="14" fill="#1b2430">OIDC assumes RedRoverGitHubImage-&lt;client&gt;-&lt;environment&gt;. Long-lived keys stay out of GitHub.</text>
+    <text x="40" y="288" font-size="14" fill="#1b2430">A hosted runner publishes the image and opens the pull request. It never receives a kubeconfig.</text>
+    <text x="40" y="316" font-size="14" fill="#1b2430">Flux applies platform/instances/knowledge.yaml and Job clickhouse-migrate.</text>
+    <text x="40" y="360" font-size="13" fill="#5b6775">Workflows: .github/workflows/ci.yaml, promote.yaml, release.yaml</text>
+  </g>
+</svg>

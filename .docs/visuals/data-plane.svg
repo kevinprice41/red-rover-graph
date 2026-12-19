@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" role="img" aria-labelledby="title desc">
+  <title id="title">ClickHouse databases for the graph</title>
+  <desc id="desc">loom holds asserted rows. knowledge holds derived rows. audit holds decision evidence. Document bytes stay in S3.</desc>
+  <rect width="1100" height="480" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">One ClickHouse installation, separate databases</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The databases share a cluster by operations choice. They do not share tables.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="110" width="240" height="160" rx="10" fill="#1f3b57"/>
+    <text x="60" y="146" font-size="15" font-weight="650" fill="#ffffff">loom</text>
+    <text x="60" y="176" font-size="13" fill="#d5e4f2">records, edges, chunks</text>
+    <text x="60" y="200" font-size="13" fill="#d5e4f2">code-index registrations</text>
+    <text x="60" y="232" font-size="12" fill="#d5e4f2">writer: loom_writer</text>
+
+    <rect x="300" y="110" width="240" height="160" rx="10" fill="#3d6b4f"/>
+    <text x="320" y="146" font-size="15" font-weight="650" fill="#ffffff">knowledge</text>
+    <text x="320" y="176" font-size="13" fill="#dceee3">observations, findings</text>
+    <text x="320" y="200" font-size="13" fill="#dceee3">assertions, validations</text>
+    <text x="320" y="232" font-size="12" fill="#dceee3">writer: knowledge_writer</text>
+
+    <rect x="560" y="110" width="240" height="160" rx="10" fill="#8a5a2b"/>
+    <text x="580" y="146" font-size="15" font-weight="650" fill="#ffffff">audit</text>
+    <text x="580" y="176" font-size="13" fill="#f3e6d6">decision logs</text>
+    <text x="580" y="200" font-size="13" fill="#f3e6d6">runtime violation line</text>
+    <text x="580" y="232" font-size="12" fill="#f3e6d6">reader: knowledge_writer</text>
+
+    <rect x="820" y="110" width="240" height="160" rx="10" fill="#4a5560"/>
+    <text x="840" y="146" font-size="15" font-weight="650" fill="#ffffff">Document buckets</text>
+    <text x="840" y="176" font-size="13" fill="#e4e8ec">Markdown authority</text>
+    <text x="840" y="200" font-size="13" fill="#e4e8ec">projections/ cache</text>
+    <text x="840" y="232" font-size="12" fill="#e4e8ec">current.json pointer</text>
+
+    <text x="40" y="320" font-size="14" fill="#1b2430">grafana and exporter have no grant on loom or knowledge. product_writer has no grant on those databases.</text>
+    <text x="40" y="348" font-size="14" fill="#1b2430">Rebuild from the lake when loom is empty. Derived rows are recomputed after the pointer moves.</text>
+    <text x="40" y="392" font-size="13" fill="#5b6775">Schema: GitOps Job clickhouse-migrate. The processes require those tables on startup.</text>
+  </g>
+</svg>

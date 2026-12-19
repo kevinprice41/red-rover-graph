@@ -1,0 +1,15 @@
+schemaVersion: "1.0"
+classes:
+  PlatformDecision: {collection: decisions, view: world}
+  StackContract: {collection: stack, view: world}
+  Workflow: {collection: sdlc, view: world}
+  Primitive: {collection: design-system, view: world}
+  Product: {collection: product, view: world}
+  Requirement: {collection: requirements, view: design}
+  DesignFlow: {collection: product-design, view: design}
+  Specification: {collection: specifications, view: design}
+  ArchitectureDecision: {collection: architecture, view: design}
+  CodeSymbol: {collection: code-symbols, view: runtime}
+  TestEvidence: {collection: tests, view: runtime}
+  DomainOperation: {collection: domain, view: design}
+  Service: {collection: services, view: design}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+  <title id="title">Restricted knowledge namespace</title>
+  <desc id="desc">Namespace knowledge is Pod Security restricted, default-deny, ClusterIP only, with named peers.</desc>
+  <rect width="1100" height="560" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Namespace knowledge is closed by default</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">Restricted Pod Security, no Ingress, no LoadBalancer, no persistent volume, default-deny NetworkPolicy.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="100" width="1020" height="400" rx="12" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="60" y="136" font-size="16" font-weight="650" fill="#1b2430">knowledge</text>
+    <text x="200" y="136" font-size="13" fill="#5b6775">pod-security enforce/audit/warn = restricted</text>
+
+    <rect x="60" y="160" width="300" height="140" rx="8" fill="#1f3b57"/>
+    <text x="80" y="196" font-size="14" font-weight="650" fill="#ffffff">projector</text>
+    <text x="80" y="222" font-size="12" fill="#d5e4f2">SA projector · no token mount</text>
+    <text x="80" y="244" font-size="12" fill="#d5e4f2">loom_writer · S3 read/write projections</text>
+    <text x="80" y="266" font-size="12" fill="#d5e4f2">ClusterIP only</text>
+
+    <rect x="400" y="160" width="300" height="140" rx="8" fill="#3d6b4f"/>
+    <text x="420" y="196" font-size="14" font-weight="650" fill="#ffffff">semantic-runtime</text>
+    <text x="420" y="222" font-size="12" fill="#dceee3">SA semantic-runtime · token mounted</text>
+    <text x="420" y="244" font-size="12" fill="#dceee3">knowledge_writer · observe apps</text>
+    <text x="420" y="266" font-size="12" fill="#dceee3">scratch emptyDir 2Gi</text>
+
+    <rect x="740" y="160" width="300" height="140" rx="8" fill="#8a5a2b"/>
+    <text x="760" y="196" font-size="14" font-weight="650" fill="#ffffff">semantic-gateway</text>
+    <text x="760" y="222" font-size="12" fill="#f3e6d6">SA semantic-gateway · no token mount</text>
+    <text x="760" y="244" font-size="12" fill="#f3e6d6">knowledge_reader · Keycloak JWKS</text>
+    <text x="760" y="266" font-size="12" fill="#f3e6d6">Ingress from apps and agents</text>
+
+    <text x="60" y="340" font-size="13" fill="#1b2430">Allowed egress: DNS, Pod Identity 169.254.170.23, VPC 443, ClickHouse 8123/9000, S3 for labeled pods.</text>
+    <text x="60" y="368" font-size="13" fill="#1b2430">Allowed ingress: gateway from apps and agents on 8080. Runtime from gateway. All three from observability scrapes.</text>
+    <text x="60" y="396" font-size="13" fill="#1b2430">GitOps owns this namespace, the NetworkPolicy, and the three Deployments.</text>
+    <text x="60" y="440" font-size="13" fill="#5b6775">Pods run as 65534, drop ALL capabilities, read-only root, RuntimeDefault seccomp.</text>
+  </g>
+</svg>
