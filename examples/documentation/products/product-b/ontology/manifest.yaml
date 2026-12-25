@@ -1,0 +1,10 @@
+productId: product-b
+factoryRelease: '2026.12'
+schemaVersion: '1.0'
+objects:
+  concepts:
+    CancelFlow: 1
+  classes:
+    CancelDesignFlow: 1
+  predicates: {}
+  shapes: {}

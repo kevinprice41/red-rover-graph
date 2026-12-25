@@ -1,12 +1,12 @@
 # Dynamic knowledge engine
 
-The engine constructs the asserted graph from hub documents, records observations from the cluster, validates a generation, derives the triples the ontology allows, and reconciles the three views.
+The engine constructs the asserted graph from hub documents, records observations from the cluster, validates a generation, derives the triples the ontology allows, and reconciles foundation, world, product, design, and runtime.
 
 ## 1. Construction
 
 ### Projector
 
-The projector parses the address, the envelope, and the registered sections. It leaves prose extraction off.
+The projector parses the address, the envelope, and the registered sections. It leaves prose extraction off. The hub `registry/` section projects as ordinary documents. A file under `registry/agents/` becomes an `Agent` record. The same walk publishes skills, tools, workflows, scripts, components, and solutions. Before that parse, the projector loads the foundation ontology for the product pin, merges the pinned industry and client ontology objects, then merges the current product ontology object versions, and later writes those pins into the generation manifest. [ontology.md](ontology.md) is that load path.
 
 The review profile runs one projector replica. Publishing a generation is one pointer move. An empty-database rebuild uses the same image with argument `rebuild`, and it runs only while the Deployment is scaled to zero.
 
@@ -18,7 +18,7 @@ The review profile runs one projector replica. Publishing a generation is one po
 | Product document removed | Drop its rows. Incoming edges become unresolved |
 | `product.md` pin changed | Reconcile the product against the new foundation generation |
 | Factory prefix written | Project that release, then products pinned to it |
-| Platform revision written | Project that revision. A dropped `runsOn` contract holds the product generation |
+| Platform revision written | Project that revision. A dropped `usesTechnology` capability holds the product generation |
 | Foreign key | Record `path.foreign`. Leave documents in place |
 
 Row keys for one document:
@@ -77,23 +77,24 @@ The review profile recomputes the whole generation’s derived set. The validati
 
 ### Worked policy discrepancy
 
-| View | Assertion |
+| Layer | Assertion |
 | --- | --- |
-| World | `ADR-PUBLIC-API`. A public API requires authentication. |
-| Design | `SPEC-02` names OAuth and `runsOn` `PLAT-EKS`. |
-| Runtime | Cluster observation on `SPEC-02`: `unauthenticated`. |
+| Foundation | `ADR-PUBLIC-API`. A public API requires authentication. |
+| Design | `SPEC-01` names OAuth and `usesTechnology` `PLAT-EKS`. |
+| Runtime | Cluster observation on `SPEC-01`: `unauthenticated`. |
 | Derived | Finding `reconciliation.policy`, predicate `red-rover:violates`. |
 
 ### Worked design chain
 
 ```text
-SYM-04     implementsSpec  SPEC-02
-SPEC-02    realizes        FLOW-02
-FLOW-02    satisfies       REQ-02
-REQ-02     acceptance      AC-1
-TEST-02    verifies        REQ-02.AC-1
-ADR-007    conformsTo      doc:foundation:2026.12:ADR-OWNERSHIP
-SPEC-02    runsOn          doc:foundation:env-184:PLAT-EKS
+WLD-01     constrains      REQ-01
+SPEC-01    specifies       REQ-01
+CMP-01     realizes        SPEC-01
+SYM-01     implements      CMP-01
+TEST-01    verifies        REQ-01.AC-1
+ADR-01     conformsTo      doc:foundation:2026.12:ADR-OWNERSHIP
+ADR-01     conformsTo      WLD-01
+SPEC-01    usesTechnology  doc:foundation:env-184:PLAT-EKS
 ```
 
 That walk is asserted data. The example corpus is under [examples/documentation](../examples/documentation/).

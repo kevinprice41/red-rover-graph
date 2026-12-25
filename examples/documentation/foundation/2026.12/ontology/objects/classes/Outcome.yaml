@@ -1,0 +1,16 @@
+id: Outcome
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: outcomes
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+headings:
+- result

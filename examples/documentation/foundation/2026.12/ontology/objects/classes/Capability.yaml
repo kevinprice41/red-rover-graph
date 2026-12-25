@@ -1,0 +1,23 @@
+id: Capability
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: stack
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- dependsOn
+- harnessId
+headings:
+- boundary
+- provides
+tables:
+  provides:
+  - name
+  - guarantee

@@ -1,0 +1,21 @@
+id: Workflow
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: sdlc
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- targets
+- employs
+- stage
+headings:
+- entry
+- skills
+- tools

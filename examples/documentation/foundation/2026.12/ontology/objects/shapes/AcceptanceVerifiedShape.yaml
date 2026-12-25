@@ -1,0 +1,11 @@
+id: AcceptanceVerifiedShape
+kind: shape
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+targetClass:
+  id: Requirement
+  ontologyVersion: 1
+  layer: foundation
+path: status
+severity: Warning

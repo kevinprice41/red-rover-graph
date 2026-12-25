@@ -1,0 +1,31 @@
+id: Decision
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: decisions
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- dependsOn
+- archetype
+- informedBy
+- conformsTo
+- governs
+- constrains
+headings:
+- rule
+- rationale
+- archetypes
+- decision
+- consequences
+- stack
+tables:
+  archetypes:
+  - archetype
+  - obligation

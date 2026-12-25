@@ -1,0 +1,19 @@
+id: Service
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: services
+view: design
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- constrainedBy
+- usesTechnology
+headings:
+- archetype
+- repository

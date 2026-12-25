@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" role="img" aria-labelledby="title desc">
+  <title id="title">Projector loads and pins ontology objects</title>
+  <desc id="desc">The projector loads foundation files and objects, loads product object pins, merges one ontology, parses documents against it, and writes the resolved pins into the generation manifest.</desc>
+  <rect width="1180" height="620" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Projector loads and pins ontology objects</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The graph repository has no ontology folder. The lake is the source. The generation manifest is the rebuild pin.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="108" width="250" height="180" rx="8" fill="#1f3b57"/>
+    <text x="60" y="144" font-size="15" font-weight="650" fill="#ffffff">Load foundation</text>
+    <text x="60" y="176" font-size="13" fill="#d5e4f2">product.md factoryRelease</text>
+    <text x="60" y="200" font-size="13" fill="#d5e4f2">ontology/*.yaml and *.ttl</text>
+    <text x="60" y="224" font-size="13" fill="#d5e4f2">objects/{kind}/{name}.yaml</text>
+    <text x="60" y="256" font-size="13" fill="#d5e4f2">All foundation objects are v1</text>
+
+    <rect x="320" y="108" width="250" height="180" rx="8" fill="#3d6b4f"/>
+    <text x="340" y="144" font-size="15" font-weight="650" fill="#ffffff">Load product pins</text>
+    <text x="340" y="176" font-size="13" fill="#dceee3">ontology/manifest.yaml</text>
+    <text x="340" y="200" font-size="13" fill="#dceee3">versions/{kind}/{name}/{n}</text>
+    <text x="340" y="224" font-size="13" fill="#dceee3">Compose stable-name view</text>
+    <text x="340" y="256" font-size="13" fill="#dceee3">Refuse a missing pinned object</text>
+
+    <rect x="600" y="108" width="250" height="180" rx="8" fill="#5c4d7a"/>
+    <text x="620" y="144" font-size="15" font-weight="650" fill="#ffffff">Merge and parse</text>
+    <text x="620" y="176" font-size="13" fill="#e6e0f0">Foundation names stay closed</text>
+    <text x="620" y="200" font-size="13" fill="#e6e0f0">Product verbs join the set</text>
+    <text x="620" y="224" font-size="13" fill="#e6e0f0">Unknown verbs are findings</text>
+    <text x="620" y="256" font-size="13" fill="#e6e0f0">Runtime hydrates the merge</text>
+
+    <rect x="880" y="108" width="260" height="180" rx="8" fill="#2c5274"/>
+    <text x="900" y="144" font-size="15" font-weight="650" fill="#ffffff">Pin the generation</text>
+    <text x="900" y="176" font-size="13" fill="#d5e4f2">foundationObjectPins</text>
+    <text x="900" y="200" font-size="13" fill="#d5e4f2">productObjects</text>
+    <text x="900" y="224" font-size="13" fill="#d5e4f2">Stable IRIs in Turtle</text>
+    <text x="900" y="256" font-size="13" fill="#d5e4f2">get_ontology returns pins</text>
+
+    <path d="M290 198 H320" stroke="#5b6775" stroke-width="2"/>
+    <path d="M570 198 H600" stroke="#5b6775" stroke-width="2"/>
+    <path d="M850 198 H880" stroke="#5b6775" stroke-width="2"/>
+
+    <rect x="40" y="320" width="1100" height="260" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="60" y="356" font-size="15" font-weight="650" fill="#1b2430">product-a generation example</text>
+    <text x="60" y="392" font-size="13" fill="#5b6775">Requirement is accepted because foundation pins classes.Requirement: 1.</text>
+    <text x="60" y="416" font-size="13" fill="#5b6775">ownedBy is accepted because product pins predicates.ownedBy: 1, whose body cites Requirement@1 and RecordOwner@1.</text>
+    <text x="60" y="440" font-size="13" fill="#5b6775">A document that writes inventedBy is refused. That verb is not in the merged set.</text>
+    <text x="60" y="476" font-size="13" fill="#5b6775">The runtime appends product class and predicate triples with stable names, then runs SHACL on the hydrated generation.</text>
+    <text x="60" y="500" font-size="13" fill="#5b6775">get_ontology returns foundationObjectPins, productOntology.objects, and cites on each product class and predicate.</text>
+    <text x="60" y="536" font-size="13" fill="#5b6775">A rebuild of the same generation uses the pins in that generation manifest, not whatever object versions are current later.</text>
+  </g>
+</svg>

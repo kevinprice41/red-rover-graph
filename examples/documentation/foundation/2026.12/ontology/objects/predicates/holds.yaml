@@ -1,0 +1,13 @@
+id: holds
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Client
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Policy
+  ontologyVersion: 1
+  layer: foundation

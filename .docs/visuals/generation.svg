@@ -8,8 +8,8 @@
   <g font-family="ui-sans-serif, system-ui, sans-serif">
     <rect x="40" y="110" width="300" height="200" rx="10" fill="#1f3b57"/>
     <text x="60" y="148" font-size="16" font-weight="650" fill="#ffffff">Generation 41 · live</text>
-    <text x="60" y="180" font-size="13" fill="#d5e4f2">FLOW-02 keys · 41</text>
-    <text x="60" y="204" font-size="13" fill="#d5e4f2">REQ-02 keys · 41</text>
+    <text x="60" y="180" font-size="13" fill="#d5e4f2">FLOW-01 keys · 41</text>
+    <text x="60" y="204" font-size="13" fill="#d5e4f2">REQ-01 keys · 41</text>
     <text x="60" y="228" font-size="13" fill="#d5e4f2">current.json = 41</text>
     <text x="60" y="270" font-size="12" fill="#d5e4f2">Gateway serves these rows</text>
 

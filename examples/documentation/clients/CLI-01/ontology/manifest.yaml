@@ -1,0 +1,8 @@
+schemaVersion: '1.0'
+objects:
+  concepts:
+    CLI01Term: 1
+  classes:
+    RecordOwnerUser: 1
+  predicates: {}
+  shapes: {}

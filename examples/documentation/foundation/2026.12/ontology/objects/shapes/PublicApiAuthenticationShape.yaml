@@ -1,0 +1,13 @@
+id: PublicApiAuthenticationShape
+kind: shape
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+targetClass:
+  id: Specification
+  ontologyVersion: 1
+  layer: foundation
+path: observedListener
+severity: Violation
+message: A public API requires authentication.
+hasValue: authenticated

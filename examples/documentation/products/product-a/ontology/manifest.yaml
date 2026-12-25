@@ -1,0 +1,11 @@
+productId: product-a
+factoryRelease: "2026.12"
+schemaVersion: "1.0"
+objects:
+  concepts:
+    RecordOwner: 1
+  classes:
+    OwnedRequirement: 1
+  predicates:
+    ownedBy: 1
+  shapes: {}

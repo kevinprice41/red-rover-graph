@@ -1,9 +1,9 @@
 ---
 id: ADR-OWNERSHIP
-type: PlatformDecision
+type: Decision
 name: Domain API ownership
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Domain API ownership

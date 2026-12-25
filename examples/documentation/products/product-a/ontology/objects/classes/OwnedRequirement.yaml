@@ -1,0 +1,9 @@
+id: OwnedRequirement
+kind: class
+layer: product
+ontologyVersion: 1
+stage: discovery
+subclassOf:
+  id: Requirement
+  ontologyVersion: 1
+  layer: foundation

@@ -1,32 +1,236 @@
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 predicates:
-  supports: {domain: SourceEvidence, range: Requirement}
-  cites: {domain: DiscoveryRun, range: [SourceEvidence, ProductionSignal]}
-  satisfies: {domain: DesignFlow, range: Requirement}
-  uses: {domain: DesignFlow, range: ComponentContract}
-  extends: {domain: ComponentContract, range: Primitive}
-  realizedBy: {domain: Requirement, range: DomainOperation}
-  informs: {domain: [DesignFlow, ProductionSignal], range: [ArchitectureDecision, DiscoveryRun]}
-  conformsTo: {domain: ArchitectureDecision, range: PlatformDecision}
-  guides: {domain: ArchitectureDecision, range: Specification}
-  constrainedBy: {domain: [DomainOperation, Service], range: [ArchitectureDecision, PlatformDecision]}
-  realizes: {domain: Specification, range: DesignFlow}
-  implements: {domain: BuildTask, range: Specification}
-  dependsOn: {domain: [BuildTask, PlatformDecision, StackContract], range: [BuildTask, PlatformDecision, StackContract], transitive: true}
-  implementsSpec: {domain: CodeSymbol, range: Specification}
-  verifies: {domain: TestEvidence, range: [Requirement, Child]}
-  guidedBy: {domain: Change, range: ArchitectureDecision}
-  shipsIn: {domain: Change, range: Release}
-  measuredBy: {domain: Release, range: ProductionSignal}
-  allocatedTo: {domain: DomainOperation, range: Service}
-  runsOn: {domain: [Service, Specification], range: StackContract}
-  targets: {domain: Workflow, range: DomainOperation}
-  partOf: {domain: Any, range: Product}
-  references: {domain: Any, range: Any}
-  supportedBy: {domain: Requirement, range: SourceEvidence}
-  informedBy: {domain: ArchitectureDecision, range: DesignFlow}
+  specifies:
+    domain:
+    - DesignFlow
+    - Specification
+    range: Requirement
+  realizes:
+    domain: Component
+    range:
+    - Specification
+    - Feature
+  implements:
+    domain:
+    - Implementation
+    - BuildTask
+    range:
+    - Component
+    - Specification
+  verifies:
+    domain: Verification
+    range:
+    - Requirement
+    - Specification
+    - Child
+  dependsOn:
+    domain:
+    - BuildTask
+    - Decision
+    - Capability
+    range:
+    - BuildTask
+    - Decision
+    - Capability
+    transitive: true
+  constrains:
+    domain:
+    - Policy
+    - Decision
+    range:
+    - Requirement
+    - DomainOperation
+    - Service
+    - Component
+    - Specification
+  constrainedBy:
+    domain:
+    - DomainOperation
+    - Service
+    range:
+    - Decision
+    - Policy
+  governs:
+    domain: Decision
+    range:
+    - Specification
+    - Component
+    - Interface
+  conformsTo:
+    domain: Decision
+    range:
+    - Decision
+    - Policy
+  usesTechnology:
+    domain:
+    - Component
+    - Service
+    - Specification
+    range: Capability
+  deployedTo:
+    domain:
+    - Release
+    - Implementation
+    range: Capability
+  emitsTelemetry:
+    domain:
+    - Release
+    - Component
+    range: Observation
+  storedIn:
+    domain: Any
+    range: Capability
+  observedBy:
+    domain:
+    - Implementation
+    - Release
+    range: Observation
+  securedBy:
+    domain:
+    - Component
+    - Service
+    - Specification
+    range:
+    - Policy
+    - Decision
+  derivedFrom:
+    domain:
+    - Requirement
+    - Policy
+    - DiscoveryRun
+    - SourceEvidence
+    - DesignFlow
+    range:
+    - SourceEvidence
+    - Observation
+    - Policy
+    - Requirement
+  supersedes:
+    domain: Any
+    range: Any
+  decomposesInto:
+    domain: Any
+    range: Any
+  partOf:
+    domain: Any
+    range: Product
+  references:
+    domain: Any
+    range: Any
+  uses:
+    domain: DesignFlow
+    range: Component
+  extends:
+    domain: Component
+    range: Component
+  allocatedTo:
+    domain: DomainOperation
+    range: Service
+  shipsIn:
+    domain: Change
+    range: Release
+  operatesIn:
+    domain: Client
+    range: Industry
+  holds:
+    domain: Client
+    range: Policy
+  appliesTo:
+    domain: Policy
+    range: Product
+  realizedBy:
+    domain: Requirement
+    range: DomainOperation
+  informedBy:
+    domain: Decision
+    range: DesignFlow
+  informs:
+    domain:
+    - DesignFlow
+    - Observation
+    range:
+    - Decision
+    - DiscoveryRun
+  guidedBy:
+    domain: Change
+    range: Decision
+  enhances:
+    domain: Skill
+    range:
+    - Agent
+    - Workflow
+    - RegistryWorkflow
+  employs:
+    domain:
+    - Agent
+    - Workflow
+    - RegistryWorkflow
+    range: Skill
+  maySelect:
+    domain: Agent
+    range: Component
+  permits:
+    domain:
+    - Agent
+    - RegistryWorkflow
+    - Script
+    range:
+    - Tool
+    - Script
+  targets:
+    domain: Workflow
+    range: DomainOperation
+  belongsTo:
+    domain:
+    - User
+    - Group
+    range: Organization
+  memberOf:
+    domain:
+    - User
+    range: Group
+  assumes:
+    domain:
+    - User
+    range: Role
+  grants:
+    domain:
+    - Role
+    range: Permission
+  interactsWith:
+    domain:
+    - User
+    range: Product
+  provides:
+    domain:
+    - Product
+    range:
+    - Feature
+    - Capability
+  supports:
+    domain:
+    - Feature
+    range: Objective
+  represents:
+    domain:
+    - Client
+    range: Organization
+  experiences:
+    domain:
+    - User
+    range: Interaction
+  prefers:
+    domain:
+    - User
+    range: Preference
+  resultsIn:
+    domain:
+    - Interaction
+    range: Outcome
 derived:
-  red-rover:violates: The subject breaks the object rule, given the evidence on the row.
-  red-rover:observedListener: A workload or ingress was observed for a specification or service.
+  red-rover:violates: The subject breaks the object rule, given the evidence on the
+    row.
+  red-rover:observedListener: A workload or ingress was observed for a specification
+    or service.
   red-rover:observedDecision: An audit decision was observed for a domain operation.
   red-rover:classifiedAs: An OWL-RL classification that the document did not state.

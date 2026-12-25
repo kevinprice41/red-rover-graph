@@ -1,0 +1,13 @@
+id: uses
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: DesignFlow
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Component
+  ontologyVersion: 1
+  layer: foundation

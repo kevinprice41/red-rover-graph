@@ -1,0 +1,20 @@
+id: Policy
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: policies
+view: world
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- appliesTo
+- derivedFrom
+- constrains
+headings:
+- rule
+- rationale

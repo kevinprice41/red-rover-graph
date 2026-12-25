@@ -1,0 +1,27 @@
+id: Component
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: components
+view: design
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- extends
+- realizes
+- usesTechnology
+- harnessId
+headings:
+- tokens
+- states
+- experience
+tables:
+  states:
+  - state
+  - eligibility
+  - renders

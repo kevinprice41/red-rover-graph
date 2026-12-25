@@ -1,0 +1,13 @@
+id: supports
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Feature
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Objective
+  ontologyVersion: 1
+  layer: foundation

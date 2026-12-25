@@ -15,6 +15,7 @@ from redrover_graph.metrics import READY, REQUESTS, metrics_payload
 from redrover_graph.projector import Projector
 from redrover_graph.runtime import SemanticRuntime
 from redrover_graph.store import open_store
+from redrover_graph.telemetry import instrument_app
 
 
 class ToolCall(BaseModel):
@@ -64,6 +65,7 @@ def projector_app(settings: Settings | None = None) -> FastAPI:
     def rebuild() -> dict[str, Any]:
         return projector.rebuild()
 
+    instrument_app(app)
     return app
 
 
@@ -87,6 +89,7 @@ def runtime_app(settings: Settings | None = None) -> FastAPI:
     def observe() -> dict[str, Any]:
         return {"observations": runtime.observe_once()}
 
+    instrument_app(app)
     return app
 
 
@@ -135,4 +138,5 @@ def gateway_app(settings: Settings | None = None) -> FastAPI:
             return {"jsonrpc": "2.0", "id": rpc_id, "result": result}
         return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": "method not found"}}
 
+    instrument_app(app)
     return app

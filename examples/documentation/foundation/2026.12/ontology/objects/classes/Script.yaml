@@ -1,0 +1,18 @@
+id: Script
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: registry/scripts
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- harnessId
+- permits
+headings:
+- contract

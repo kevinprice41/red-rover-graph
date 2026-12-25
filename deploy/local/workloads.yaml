@@ -1,0 +1,355 @@
+# Local profile. Same processes and namespaces as the cluster contract.
+# Auth is off, images are imported into k3d, and NodePorts expose the processes
+# to the host admin console.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: projector
+  namespace: knowledge
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: semantic-runtime
+  namespace: knowledge
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: semantic-gateway
+  namespace: knowledge
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: projector
+  namespace: knowledge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: projector
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: projector
+        app.kubernetes.io/part-of: knowledge
+    spec:
+      serviceAccountName: projector
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: projector
+          image: red-rover/graph:local
+          imagePullPolicy: IfNotPresent
+          args: ["projector"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://collector-gateway.observability.svc:4317
+            - name: OTEL_SERVICE_NAME
+              value: graph-projector
+            - name: STORE_BACKEND
+              value: clickhouse
+            - name: FOUNDATION_BUCKET
+              value: red-rover-local-foundation
+            - name: PRODUCT_BUCKET
+              value: red-rover-local-products
+            - name: PROJECTIONS_PREFIX
+              value: documentation/projections/
+            - name: CLICKHOUSE_HOST
+              value: clickhouse-data.data.svc.cluster.local
+            - name: CLICKHOUSE_USER
+              value: loom_writer
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: clickhouse-users
+                  key: loom_writer
+            - name: ENVIRONMENT_ID
+              value: local
+            - name: CLIENT_ID
+              value: local
+            - name: REQUIRE_AUTH
+              value: "false"
+            - name: AWS_ACCESS_KEY_ID
+              value: local-access
+            - name: AWS_SECRET_ACCESS_KEY
+              value: local-secret
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+            - name: AWS_ENDPOINT_URL
+              value: http://host.k3d.internal:9000
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: projector
+  namespace: knowledge
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: projector
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30082
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: semantic-runtime
+  namespace: knowledge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: semantic-runtime
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: semantic-runtime
+        app.kubernetes.io/part-of: knowledge
+    spec:
+      serviceAccountName: semantic-runtime
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: semantic-runtime
+          image: red-rover/graph:local
+          imagePullPolicy: IfNotPresent
+          args: ["runtime"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://collector-gateway.observability.svc:4317
+            - name: OTEL_SERVICE_NAME
+              value: graph-runtime
+            - name: STORE_BACKEND
+              value: clickhouse
+            - name: FOUNDATION_BUCKET
+              value: red-rover-local-foundation
+            - name: PRODUCT_BUCKET
+              value: red-rover-local-products
+            - name: CLICKHOUSE_HOST
+              value: clickhouse-data.data.svc.cluster.local
+            - name: CLICKHOUSE_USER
+              value: knowledge_writer
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: clickhouse-users
+                  key: knowledge_writer
+            - name: ENVIRONMENT_ID
+              value: local
+            - name: CLIENT_ID
+              value: local
+            - name: REQUIRE_AUTH
+              value: "false"
+            - name: OBSERVE_CLUSTER
+              value: "false"
+            - name: SCRATCH_DIR
+              value: /tmp/oxigraph
+            - name: HYDRATION_MAX_TRIPLES
+              value: "200000"
+            - name: RECONCILE_INTERVAL
+              value: 1m
+            - name: AWS_ACCESS_KEY_ID
+              value: local-access
+            - name: AWS_SECRET_ACCESS_KEY
+              value: local-secret
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+            - name: AWS_ENDPOINT_URL
+              value: http://host.k3d.internal:9000
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: semantic-runtime
+  namespace: knowledge
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: semantic-runtime
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30083
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: semantic-gateway
+  namespace: knowledge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: semantic-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: semantic-gateway
+        app.kubernetes.io/part-of: knowledge
+    spec:
+      serviceAccountName: semantic-gateway
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: semantic-gateway
+          image: red-rover/graph:local
+          imagePullPolicy: IfNotPresent
+          args: ["gateway"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://collector-gateway.observability.svc:4317
+            - name: OTEL_SERVICE_NAME
+              value: graph-gateway
+            - name: STORE_BACKEND
+              value: clickhouse
+            - name: FOUNDATION_BUCKET
+              value: red-rover-local-foundation
+            - name: PRODUCT_BUCKET
+              value: red-rover-local-products
+            - name: CLICKHOUSE_HOST
+              value: clickhouse-data.data.svc.cluster.local
+            - name: CLICKHOUSE_USER
+              value: knowledge_reader
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: clickhouse-users
+                  key: knowledge_reader
+            - name: RUNTIME_URL
+              value: http://semantic-runtime.knowledge.svc:8080
+            - name: ENVIRONMENT_ID
+              value: local
+            - name: CLIENT_ID
+              value: local
+            - name: REQUIRE_AUTH
+              value: "false"
+            - name: AWS_ACCESS_KEY_ID
+              value: local-access
+            - name: AWS_SECRET_ACCESS_KEY
+              value: local-secret
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+            - name: AWS_ENDPOINT_URL
+              value: http://host.k3d.internal:9000
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: semantic-gateway
+  namespace: knowledge
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: semantic-gateway
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30081
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: knowledge
+  namespace: knowledge
+  labels:
+    red-rover.io/metrics: "true"
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: knowledge
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics

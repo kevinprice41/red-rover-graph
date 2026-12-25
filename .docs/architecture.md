@@ -1,10 +1,8 @@
 # Architecture
 
-The engine maintains three views of one environment. The World view is what the factory release says is true for every client. The Design view is what a product’s documents say should exist. The Runtime view is what the same product’s observation documents, and the cluster’s own evidence, say exists now.
+The engine maintains one knowledge environment with an opinionated foundation and four dynamic views. Foundation is what the factory release says is true for every client, and what this environment installed. World is client and industry knowledge. Product is intended behavior. Design is how that behavior is realized. Runtime is what the product recorded and what the cluster observed.
 
-All three use the hub’s identity, classes, and predicates. This document is the contract for the processes that project, check, and serve that edge.
-
-![Processes](visuals/processes.svg)
+All views use the hub’s identity, classes, and predicates. This document is the contract for the processes that project, check, and serve that edge.
 
 ## 1. Authority
 
@@ -15,22 +13,24 @@ All three use the hub’s identity, classes, and predicates. This document is th
 | ClickHouse `knowledge` | Observations, SHACL reports, inferred triples, findings | Semantic runtime | A conclusion about a generation, with evidence |
 | ClickHouse `product`, `telemetry`, `audit` | Product measures, sampled signals, decision logs | Domain services and the collector | Evidence a finding may cite |
 
-An asserted edge exists because a hub document says so. The projector is the only writer of those edges. An agent that wants a new `satisfies` link writes the flow document. The queue projects it.
+An asserted edge exists because a hub document says so. The projector is the only writer of those edges. An agent that wants a new `specifies` link writes the flow document. The queue projects it.
 
 A derived triple exists because the runtime inferred it or reconciled it. It is stored in `knowledge`. It is not written back into Markdown.
 
-## 2. Three views, one hub
-
-![Three views](visuals/three-views.svg)
+## 2. Foundation and views
 
 | View | Classes | Corpus |
 | --- | --- | --- |
-| World | `PlatformDecision`, `StackContract`, `Workflow`, `Primitive`, and the ontology files | `documentation/foundation/{factoryRelease}/` and `documentation/foundation/platform/{platformRevision}/` |
-| Design | Product intention classes | `documentation/products/{productId}/` |
-| Runtime | `CodeSymbol`, `TestEvidence`, `Change`, `Release`, `ProductionSignal` | The same product prefix |
+| Foundation | `Decision`, `Capability`, `Workflow`, foundation `Component`, foundation `Agent`, foundation `Skill`, foundation `Tool`, and the ontology files | `documentation/foundation/{factoryRelease}/` and `documentation/foundation/platform/{platformRevision}/` |
+| World | `Client`, `Industry`, `Policy`, `Organization`, `Group`, `User`, `Role`, `Permission` | `documentation/products/{productId}/clients`, `industries`, `policies`, `organizations`, `groups`, `users`, `roles`, and `permissions` |
+| Product | `Product`, `Feature`, `Objective`, `Journey`, `Interaction`, `Preference`, `Outcome`, `DiscoveryRun`, `SourceEvidence`, `Requirement`, `DesignFlow` | `documentation/products/{productId}/` |
+| Design | `Component`, `Decision`, `Specification`, `Interface`, `DomainOperation`, `Service`, `BuildTask`, product registry classes | `documentation/products/{productId}/` |
+| Runtime | `Implementation`, `Verification`, `Change`, `Release`, `Observation` | The same product prefix |
 | Runtime, observed | Workload, ingress, and audit-decision observations | ClickHouse `knowledge.observations` |
 
-A rule that ships to every client is a `PlatformDecision`. A rule that is true because this environment installed a solution is a contract in the platform revision. A rule that is true for one product is an `ArchitectureDecision`.
+A rule that ships to every client is a foundation `Decision`. A rule that is true because this environment installed a solution is a `Capability` in the platform revision. A rule that is true because of the client or the industry is a `Policy`. A rule that is true for one product’s design is a product `Decision`. The same corpora publish the registry in [registry.md](registry.md).
+
+Ontology composition loads the factory release, then the pinned industry ontology, then the pinned client ontology, then the product objects. [ontology.md](ontology.md) is that path.
 
 ## 3. Processes
 
@@ -53,7 +53,7 @@ The gateway is not on the request path of a domain API. A domain service authori
 | Inverses | Computed when a reader asks |
 | Transitive closure | `dependsOn` is walked at read time |
 | Derived triples | Stored in `knowledge` with provenance |
-| Graph database | This install uses ClickHouse. It does not install a second graph store |
+| Persistence | ClickHouse remains the system of record. The runtime hydrates a scratch graph for one job |
 | Policy enforcement | ODRL represents an obligation. Cedar enforces a request |
 | Models | The engine does not call a foundation model to assert an edge |
 
@@ -63,9 +63,9 @@ One environment has one ClickHouse installation. Namespaces follow the hub:
 
 | Namespace | Named graphs |
 | --- | --- |
-| `foundation-{factoryRelease}` | `world:{factoryRelease}` |
-| `platform-{platformRevision}` | `world:platform:{platformRevision}` |
-| `product-{productId}` | `design:{productId}:{generation}` and `runtime:{productId}:{generation}` |
+| `foundation-{factoryRelease}` | `foundation:{factoryRelease}` |
+| `platform-{platformRevision}` | `foundation:{platformRevision}` |
+| `product-{productId}` | `world:{productId}:{generation}`, `product:{productId}:{generation}`, `design:{productId}:{generation}`, and `runtime:{productId}:{generation}` |
 
 A gateway call names one product and one generation. A query cannot name another product’s namespace.
 

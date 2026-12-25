@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 from redrover_graph.config import Settings
 from redrover_graph.documents import Document, Finding, parse_document
 from redrover_graph.identity import FOUNDATION_HOPS, hub_id, parse_key, view_for
 from redrover_graph.lake import Lake, open_lake
-from redrover_graph.ontology import OntologyError, load_ontology
+from redrover_graph.ontology import (
+    default_factory_release,
+    load_ontology_from_lake,
+    merge_product_ontology,
+)
 from redrover_graph.store import MemoryStore, open_store, utcnow
 
 HOLD_CODES = {"reference.foundation", "conformance.platform", "conformance.archetype", "code.digest"}
@@ -21,24 +24,18 @@ class Projector:
         self.settings = settings
         self.lake = lake or open_lake(settings)
         self.store = store or open_store(settings)
-        self.ontology = self._load_ontology()
+        self.ontology = self.foundation_ontology(self._default_release())
 
-    def _load_ontology(self) -> dict[str, Any]:
-        candidates = [
-            self.settings.ontology_dir,
-            Path("ontology"),
-            self.settings.lake_root / "documentation/foundation/2026.12/ontology",
-        ]
-        last_error: Exception | None = None
-        for directory in candidates:
-            try:
-                if directory.exists():
-                    return load_ontology(directory)
-            except OntologyError as exc:
-                last_error = exc
-        if last_error:
-            raise last_error
-        return {"predicates": set(), "classes": {}, "turtle": {}, "types": {}, "relations": {}}
+    def _default_release(self) -> str:
+        return default_factory_release(self.lake)
+
+    def foundation_ontology(self, release: str) -> dict[str, Any]:
+        return load_ontology_from_lake(self.lake, release)
+
+    def ontology_for_product(self, product_id: str) -> dict[str, Any]:
+        pin = self._pin(product_id)
+        release = (pin or {}).get("factoryRelease") or self._default_release()
+        return merge_product_ontology(self.lake, product_id, release)
 
     def rebuild(self) -> dict[str, Any]:
         return self.project_all()
@@ -55,13 +52,14 @@ class Projector:
         return results
 
     def project_foundation(self, release: str) -> dict[str, Any]:
+        ontology = self.foundation_ontology(release)
         docs = [
             doc
-            for doc in self._parse_all()
+            for doc in self._parse_all(ontology=ontology, foundation=ontology)
             if doc.address.corpus == "foundation" and doc.address.scope == release and doc.address.collection != "contracts"
         ]
         generation = self._next_generation("foundation", release)
-        return self._publish("foundation", release, generation, docs, pin=None)
+        return self._publish("foundation", release, generation, docs, pin=None, ontology=ontology)
 
     def project_platform(self, revision: str) -> dict[str, Any]:
         docs = [
@@ -73,11 +71,18 @@ class Projector:
         return self._publish("platform", revision, generation, docs, pin=None)
 
     def project_product(self, product_id: str) -> dict[str, Any]:
-        docs = [doc for doc in self._parse_all() if doc.address.scope == product_id or doc.address.corpus == "foundation"]
-        product_docs = [doc for doc in docs if doc.address.corpus == "product" and doc.address.scope == product_id]
         pin = self._pin(product_id)
+        release = (pin or {}).get("factoryRelease") or self._default_release()
+        foundation = self.foundation_ontology(release)
+        ontology = self.ontology_for_product(product_id)
+        docs = [
+            doc
+            for doc in self._parse_all(product_id=product_id, ontology=ontology, foundation=foundation)
+            if doc.address.scope == product_id or doc.address.corpus == "foundation"
+        ]
+        product_docs = [doc for doc in docs if doc.address.corpus == "product" and doc.address.scope == product_id]
         generation = self._next_generation("product", product_id)
-        return self._publish("product", product_id, generation, product_docs, pin=pin, catalog=docs)
+        return self._publish("product", product_id, generation, product_docs, pin=pin, catalog=docs, ontology=ontology)
 
     def _publish(
         self,
@@ -87,6 +92,7 @@ class Projector:
         docs: list[Document],
         pin: dict[str, str] | None,
         catalog: list[Document] | None = None,
+        ontology: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         catalog = catalog or docs
         index = {doc.id: doc for doc in catalog}
@@ -144,7 +150,7 @@ class Projector:
                 resolved = self._resolve_edge(doc, edge, generation, index, child_index, pin, findings)
                 resolved_edges.append(resolved)
                 self.store.put_edge(resolved)
-            if doc.address.class_name == "CodeSymbol":
+            if doc.address.class_name == "Implementation":
                 self.store.put_code(
                     {
                         "id": doc.id,
@@ -190,6 +196,7 @@ class Projector:
             "findingCount": len(findings),
             "findings": [item.as_dict() for item in findings],
             "embeddingModel": self.settings.embedding_model,
+            "ontology": self._ontology_pin(corpus, scope, pin, ontology),
             "sources": [
                 {
                     "key": doc.address.key,
@@ -226,7 +233,7 @@ class Projector:
         pin: dict[str, str] | None,
         findings: list[Finding],
     ) -> dict[str, Any]:
-        target, namespace = self._expand_target(doc, edge.object, pin)
+        target, namespace = self._expand_target(doc, edge.object, pin, index)
         resolved = target in index or target in child_index
         if not resolved:
             findings.append(
@@ -241,7 +248,7 @@ class Projector:
                     [target],
                 )
             )
-        if edge.predicate == "runsOn" and pin:
+        if edge.predicate in {"usesTechnology", "deployedTo"} and pin:
             revision = pin.get("platformRevision")
             if revision and f":{revision}:" not in target and target.startswith("doc:foundation:"):
                 # Platform contracts live under the revision scope.
@@ -256,7 +263,7 @@ class Projector:
                     Finding(
                         "conformance.platform",
                         doc.id,
-                        f"runsOn names {target}, which the platform revision did not write.",
+                        f"{edge.predicate} names {target}, which the platform revision did not write.",
                         [target],
                     )
                 )
@@ -285,11 +292,15 @@ class Projector:
         }
         if namespace:
             payload["targetNamespace"] = namespace
-        payload["view"] = view_for(doc.address.class_name)
+        payload["view"] = view_for(doc.address.class_name, doc.address.corpus)
         return payload
 
     def _expand_target(
-        self, doc: Document, token: str, pin: dict[str, str] | None
+        self,
+        doc: Document,
+        token: str,
+        pin: dict[str, str] | None,
+        index: dict[str, Document] | None = None,
     ) -> tuple[str, str | None]:
         token = token.strip()
         if token.startswith("doc:"):
@@ -304,24 +315,60 @@ class Projector:
             return token, namespace
         if token.startswith("foundation:"):
             local = token.split(":", 1)[1]
-            if local.startswith("PLAT-") and pin:
-                revision = pin["platformRevision"]
-                return hub_id("foundation", revision, local), f"platform-{revision}"
+            revision = (pin or {}).get("platformRevision")
             release = (pin or {}).get("factoryRelease") or doc.address.scope
-            return hub_id("foundation", release, local), f"foundation-{release}"
+            factory_id = hub_id("foundation", release, local)
+            platform_id = hub_id("foundation", revision, local) if revision else None
+            if local.startswith("PLAT-") and revision:
+                return platform_id or factory_id, f"platform-{revision}"
+            if index is not None and platform_id and factory_id not in index and platform_id in index:
+                return platform_id, f"platform-{revision}"
+            return factory_id, f"foundation-{release}"
         if "." in token and token.split(".", 1)[0][:1].isupper():
             return hub_id(doc.address.corpus, doc.address.scope, token), None
+        if doc.address.corpus == "product" and token == "product":
+            return hub_id("product", doc.address.scope, doc.address.scope), None
         return hub_id(doc.address.corpus, doc.address.scope, token), None
 
-    def _parse_all(self) -> list[Document]:
+    def _ontology_pin(
+        self,
+        corpus: str,
+        scope: str,
+        pin: dict[str, str] | None,
+        ontology: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if ontology is None:
+            return None
+        payload = {
+            "factoryRelease": ontology.get("factoryRelease") or (pin or {}).get("factoryRelease") or (scope if corpus == "foundation" else None),
+            "foundationVersion": ontology.get("ontologyVersion"),
+            "foundationVersions": ontology.get("foundationVersions") or {},
+            "foundationObjectPins": ontology.get("foundationObjectPins") or {},
+            "source": ontology.get("source"),
+        }
+        if corpus == "product":
+            info = ontology.get("productOntology") or {}
+            payload["productObjects"] = info.get("objects") or {}
+            payload["productKey"] = info.get("key")
+        return payload
+
+    def _parse_all(
+        self,
+        product_id: str | None = None,
+        ontology: dict[str, Any] | None = None,
+        foundation: dict[str, Any] | None = None,
+    ) -> list[Document]:
         docs = []
+        foundation_ontology = foundation or self.ontology
+        product_ontology = ontology or foundation_ontology
         for obj in self.lake.documents():
+            use = product_ontology if product_id and f"/products/{product_id}/" in obj.key else foundation_ontology
             parsed = parse_document(
                 obj.key,
                 obj.body,
                 version_id=obj.version_id,
                 bucket=obj.bucket,
-                ontology=self.ontology,
+                ontology=use,
             )
             if parsed:
                 docs.append(parsed)
@@ -361,6 +408,8 @@ class Projector:
         return {
             "factoryRelease": str(parsed.envelope.get("factoryRelease") or ""),
             "platformRevision": str(parsed.envelope.get("platformRevision") or ""),
+            "clientId": str(parsed.envelope.get("clientId") or ""),
+            "industryId": str(parsed.envelope.get("industryId") or ""),
         }
 
     def _next_generation(self, corpus: str, scope: str) -> int:
@@ -374,9 +423,8 @@ class Projector:
 
 
 def consume_queue_once(projector: Projector) -> int:
-    """SQS long-poll is optional. Local runs rebuild from the lake."""
+    """SQS long-poll is optional. Without a queue, projection stays on demand."""
     if not projector.settings.queue_url:
-        projector.project_all()
         return 0
     import boto3
 

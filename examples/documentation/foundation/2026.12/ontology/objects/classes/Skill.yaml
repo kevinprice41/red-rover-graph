@@ -1,0 +1,20 @@
+id: Skill
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: registry/skills
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- harnessId
+- enhances
+- references
+- stage
+headings:
+- instruction

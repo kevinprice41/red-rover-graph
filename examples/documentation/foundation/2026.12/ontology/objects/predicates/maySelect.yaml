@@ -1,0 +1,13 @@
+id: maySelect
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Agent
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Component
+  ontologyVersion: 1
+  layer: foundation

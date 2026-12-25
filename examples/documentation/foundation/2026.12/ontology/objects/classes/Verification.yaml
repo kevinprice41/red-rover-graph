@@ -1,0 +1,18 @@
+id: Verification
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: verifications
+view: runtime
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- verifies
+headings:
+- procedure
+- result

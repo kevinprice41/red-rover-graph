@@ -1,9 +1,9 @@
 ---
 id: ADR-PUBLIC-API
-type: PlatformDecision
+type: Decision
 name: Public API authentication
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Public API authentication

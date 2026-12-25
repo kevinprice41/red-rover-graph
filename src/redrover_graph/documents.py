@@ -93,7 +93,7 @@ class Document:
             **scalars,
             "id": self.id,
             "type": self.address.class_name,
-            "view": view_for(self.address.class_name),
+            "view": view_for(self.address.class_name, self.address.corpus),
             "generation": generation,
             "anchor": {
                 "bucket": self.bucket,
@@ -110,6 +110,24 @@ class Document:
 def content_hash(raw: str) -> str:
     digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     return f"sha256:{digest}"
+
+
+def type_matches_collection(declared: str, class_name: str, ontology: dict[str, Any] | None) -> bool:
+    if not declared or declared == class_name:
+        return True
+    classes = (ontology or {}).get("classes") or {}
+    current = declared
+    seen: set[str] = set()
+    while current and current not in seen:
+        seen.add(current)
+        spec = classes.get(current) or {}
+        parent = spec.get("subclassOf")
+        if isinstance(parent, dict):
+            parent = parent.get("id")
+        if parent == class_name:
+            return True
+        current = str(parent or "")
+    return False
 
 
 def parse_document(
@@ -146,7 +164,7 @@ def parse_document(
             )
         )
     declared_type = envelope.get("type")
-    if declared_type and declared_type != address.class_name:
+    if declared_type and not type_matches_collection(str(declared_type), address.class_name, ontology):
         findings.append(
             Finding(
                 "schema.type",
@@ -255,7 +273,7 @@ def extract_edges(
             continue
         if key not in allowed:
             findings.append(
-                Finding("ontology.predicate", address.id, f"Predicate {key} is outside the factory vocabulary.")
+                Finding("ontology.predicate", address.id, f"Predicate {key} is outside the ontology vocabulary.")
             )
             continue
         for index, token in enumerate(value):
@@ -338,6 +356,8 @@ def token_from_href(href: str) -> str | None:
     if href.startswith("foundation:"):
         return href
     name = href.rsplit("/", 1)[-1]
+    if name == "product.md":
+        return None
     if name.endswith(".md"):
         return name[:-3]
     return name or None

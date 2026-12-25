@@ -1,0 +1,17 @@
+id: Role
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: roles
+view: world
+subclassOf: Actor
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- grants
+headings:
+- responsibility

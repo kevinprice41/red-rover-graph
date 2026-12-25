@@ -1,0 +1,26 @@
+id: Specification
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: specifications
+view: design
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- specifies
+- usesTechnology
+- authentication
+headings:
+- outcomes
+- interfaces
+- data
+tables:
+  outcomes:
+  - state
+  - result
+  - effect

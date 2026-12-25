@@ -1,0 +1,24 @@
+id: Release
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: releases
+view: runtime
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- emitsTelemetry
+- deployedTo
+headings:
+- build
+- environment
+- changes
+tables:
+  changes:
+  - id
+  - summary

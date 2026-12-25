@@ -1,0 +1,19 @@
+id: Change
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: changes
+view: runtime
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- guidedBy
+- shipsIn
+headings:
+- revision
+- summary

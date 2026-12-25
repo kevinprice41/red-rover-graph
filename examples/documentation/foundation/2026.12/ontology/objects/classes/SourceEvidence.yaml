@@ -1,0 +1,20 @@
+id: SourceEvidence
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: evidence
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- derivedFrom
+- kind
+headings:
+- origin
+- method
+- excerpt

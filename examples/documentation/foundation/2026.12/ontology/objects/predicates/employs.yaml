@@ -1,0 +1,19 @@
+id: employs
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Agent
+  ontologyVersion: 1
+  layer: foundation
+- id: Workflow
+  ontologyVersion: 1
+  layer: foundation
+- id: RegistryWorkflow
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Skill
+  ontologyVersion: 1
+  layer: foundation

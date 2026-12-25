@@ -7,12 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LISTEN_HOST=0.0.0.0 \
     LISTEN_PORT=8080
 
-RUN useradd --system --uid 65534 --home /app --shell /usr/sbin/nologin graph
+# Debian slim already has nobody at 65534. Keep that uid so the local and
+# GitOps runAsUser values stay valid.
+RUN getent passwd 65534 >/dev/null || useradd --system --uid 65534 --home /app --shell /usr/sbin/nologin graph
 
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-COPY ontology ./ontology
 COPY examples ./examples
 
 RUN pip install --no-cache-dir .

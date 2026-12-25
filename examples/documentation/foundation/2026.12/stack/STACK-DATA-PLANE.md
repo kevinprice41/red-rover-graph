@@ -1,9 +1,9 @@
 ---
 id: STACK-DATA-PLANE
-type: StackContract
+type: Capability
 name: Data plane
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Data plane

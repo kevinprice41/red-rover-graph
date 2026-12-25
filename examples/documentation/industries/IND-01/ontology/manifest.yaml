@@ -1,0 +1,7 @@
+schemaVersion: '1.0'
+objects:
+  concepts:
+    IND01Practice: 1
+  classes: {}
+  predicates: {}
+  shapes: {}

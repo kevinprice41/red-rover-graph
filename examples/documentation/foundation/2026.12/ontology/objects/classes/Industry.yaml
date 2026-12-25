@@ -1,0 +1,17 @@
+id: Industry
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: industries
+view: world
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+headings:
+- domain
+- practices

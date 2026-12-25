@@ -1,0 +1,13 @@
+id: Artifact
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: ''
+view: foundation
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion

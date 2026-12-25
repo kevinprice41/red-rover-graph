@@ -1,0 +1,22 @@
+id: Implementation
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: implementations
+view: runtime
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- path
+- symbol
+- revision
+- sourceSha256
+- implements
+- observedBy
+headings:
+- implements

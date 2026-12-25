@@ -1,0 +1,23 @@
+id: User
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: users
+view: world
+subclassOf: Actor
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- belongsTo
+- memberOf
+- assumes
+- interactsWith
+- experiences
+- prefers
+headings:
+- identity
+- context

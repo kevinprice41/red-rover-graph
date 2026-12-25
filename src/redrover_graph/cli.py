@@ -12,6 +12,7 @@ from redrover_graph.config import load_settings
 from redrover_graph.http import gateway_app, projector_app, runtime_app
 from redrover_graph.projector import Projector, consume_queue_once
 from redrover_graph.runtime import SemanticRuntime
+from redrover_graph.telemetry import setup_telemetry
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -21,6 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=None)
     args = parser.parse_args(argv)
     settings = load_settings()
+    setup_telemetry(f"graph-{args.process}")
     host = args.host or settings.listen_host
     port = args.port or settings.listen_port
 

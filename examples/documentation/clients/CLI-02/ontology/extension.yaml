@@ -1,0 +1,17 @@
+schemaVersion: '1.0'
+concepts:
+  CLI02Term:
+    definition: Client terminology for CLI-02.
+    ontologyVersion: 1
+classes:
+  CancelOwnerUser:
+    ontologyVersion: 1
+    subclassOf: User
+    subclassOfVersion: 1
+    cites:
+      subclassOf:
+        id: User
+        ontologyVersion: 1
+        layer: foundation
+predicates: {}
+shapes: {}

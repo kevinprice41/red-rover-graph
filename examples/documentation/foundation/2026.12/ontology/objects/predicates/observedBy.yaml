@@ -1,0 +1,16 @@
+id: observedBy
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Implementation
+  ontologyVersion: 1
+  layer: foundation
+- id: Release
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Observation
+  ontologyVersion: 1
+  layer: foundation

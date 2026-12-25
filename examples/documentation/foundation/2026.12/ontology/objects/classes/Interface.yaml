@@ -1,0 +1,20 @@
+id: Interface
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: interfaces
+view: design
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- decomposesInto
+- governs
+headings:
+- contract
+- inputs
+- outputs

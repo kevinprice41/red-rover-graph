@@ -1,0 +1,34 @@
+id: derivedFrom
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Requirement
+  ontologyVersion: 1
+  layer: foundation
+- id: Policy
+  ontologyVersion: 1
+  layer: foundation
+- id: DiscoveryRun
+  ontologyVersion: 1
+  layer: foundation
+- id: SourceEvidence
+  ontologyVersion: 1
+  layer: foundation
+- id: DesignFlow
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: SourceEvidence
+  ontologyVersion: 1
+  layer: foundation
+- id: Observation
+  ontologyVersion: 1
+  layer: foundation
+- id: Policy
+  ontologyVersion: 1
+  layer: foundation
+- id: Requirement
+  ontologyVersion: 1
+  layer: foundation

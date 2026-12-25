@@ -1,0 +1,19 @@
+id: governs
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Decision
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Specification
+  ontologyVersion: 1
+  layer: foundation
+- id: Component
+  ontologyVersion: 1
+  layer: foundation
+- id: Interface
+  ontologyVersion: 1
+  layer: foundation

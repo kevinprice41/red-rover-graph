@@ -1,0 +1,35 @@
+schemaVersion: "1.0"
+concepts:
+  RecordOwner:
+    ontologyVersion: 1
+    definition: The caller who owns a product record
+    stage: discovery
+classes:
+  OwnedRequirement:
+    ontologyVersion: 1
+    stage: discovery
+    subclassOf: Requirement
+    subclassOfVersion: 1
+    cites:
+      subclassOf:
+        id: Requirement
+        ontologyVersion: 1
+        layer: foundation
+predicates:
+  ownedBy:
+    ontologyVersion: 1
+    stage: discovery
+    domain:
+      - Requirement
+    range:
+      - RecordOwner
+    cites:
+      domain:
+        - id: Requirement
+          ontologyVersion: 1
+          layer: foundation
+      range:
+        - id: RecordOwner
+          ontologyVersion: 1
+          layer: product
+shapes: {}

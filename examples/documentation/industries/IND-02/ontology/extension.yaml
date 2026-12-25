@@ -1,0 +1,8 @@
+schemaVersion: '1.0'
+concepts:
+  IND02Practice:
+    definition: Industry practice vocabulary for IND-02.
+    ontologyVersion: 1
+classes: {}
+predicates: {}
+shapes: {}

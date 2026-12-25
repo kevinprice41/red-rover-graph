@@ -1,39 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
-  <title id="title">Three views of one environment</title>
-  <desc id="desc">World, design, and runtime views share one ontology. Design conforms to world. Runtime implements design. Observations cite runtime.</desc>
-  <rect width="1100" height="520" fill="#f4f6f8"/>
-  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Three views, one hub</text>
-  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The class places a document in a view. Cross-view links stay on the product document that wrote them.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" role="img" aria-labelledby="title desc">
+  <title id="title">Four layers of one environment</title>
+  <desc id="desc">Platform, world, design, and runtime layers share one ontology. World is client and industry knowledge. Design conforms to platform and world. Runtime implements design.</desc>
+  <rect width="1180" height="560" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Four layers, one hub</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The class places a document in a layer. World is client and industry knowledge layered on the product. Cross-layer links stay on the product document that wrote them.</text>
 
   <g font-family="ui-sans-serif, system-ui, sans-serif">
-    <rect x="40" y="100" width="320" height="280" rx="10" fill="#1f3b57"/>
-    <text x="60" y="136" font-size="16" font-weight="650" fill="#ffffff">World</text>
-    <text x="60" y="160" font-size="13" fill="#d5e4f2">Factory release and installed contracts</text>
+    <rect x="40" y="100" width="260" height="300" rx="10" fill="#8a6d12"/>
+    <text x="60" y="136" font-size="16" font-weight="650" fill="#ffffff">Platform</text>
+    <text x="60" y="160" font-size="13" fill="#f3e6b8">Factory release and installed contracts</text>
     <text x="60" y="200" font-size="13" fill="#ffffff">PlatformDecision · ADR-OWNERSHIP</text>
     <text x="60" y="224" font-size="13" fill="#ffffff">StackContract · PLAT-EKS</text>
     <text x="60" y="248" font-size="13" fill="#ffffff">Workflow · Primitive</text>
     <text x="60" y="272" font-size="13" fill="#ffffff">types.yaml · relations.yaml</text>
-    <text x="60" y="320" font-size="12" fill="#d5e4f2">documentation/foundation/</text>
+    <text x="60" y="340" font-size="12" fill="#f3e6b8">documentation/foundation/</text>
 
-    <rect x="390" y="100" width="320" height="280" rx="10" fill="#3d6b4f"/>
-    <text x="410" y="136" font-size="16" font-weight="650" fill="#ffffff">Design</text>
-    <text x="410" y="160" font-size="13" fill="#dceee3">What the product says should exist</text>
-    <text x="410" y="200" font-size="13" fill="#ffffff">Requirement · DesignFlow</text>
-    <text x="410" y="224" font-size="13" fill="#ffffff">Specification · ArchitectureDecision</text>
-    <text x="410" y="248" font-size="13" fill="#ffffff">DomainOperation · Service</text>
-    <text x="410" y="272" font-size="13" fill="#ffffff">BuildTask</text>
-    <text x="410" y="320" font-size="12" fill="#dceee3">documentation/products/{productId}/</text>
+    <rect x="320" y="100" width="260" height="300" rx="10" fill="#b85c38"/>
+    <text x="340" y="136" font-size="16" font-weight="650" fill="#ffffff">World</text>
+    <text x="340" y="160" font-size="13" fill="#f6ddd2">Client, industry, and constraints</text>
+    <text x="340" y="200" font-size="13" fill="#ffffff">Client · CLI-01</text>
+    <text x="340" y="224" font-size="13" fill="#ffffff">Industry · IND-01</text>
+    <text x="340" y="248" font-size="13" fill="#ffffff">WorldConstraint · WLD-01</text>
+    <text x="340" y="272" font-size="13" fill="#ffffff">operatesIn · holds · appliesTo</text>
+    <text x="340" y="340" font-size="12" fill="#f6ddd2">products/{productId}/clients|industries|constraints</text>
 
-    <rect x="740" y="100" width="320" height="280" rx="10" fill="#8a5a2b"/>
-    <text x="760" y="136" font-size="16" font-weight="650" fill="#ffffff">Runtime</text>
-    <text x="760" y="160" font-size="13" fill="#f3e6d6">What was recorded and observed</text>
-    <text x="760" y="200" font-size="13" fill="#ffffff">CodeSymbol · TestEvidence</text>
-    <text x="760" y="224" font-size="13" fill="#ffffff">Change · Release · ProductionSignal</text>
-    <text x="760" y="248" font-size="13" fill="#ffffff">Cluster and audit observations</text>
-    <text x="760" y="320" font-size="12" fill="#f3e6d6">product prefix + knowledge.observations</text>
+    <rect x="600" y="100" width="260" height="300" rx="10" fill="#3d6b4f"/>
+    <text x="620" y="136" font-size="16" font-weight="650" fill="#ffffff">Design</text>
+    <text x="620" y="160" font-size="13" fill="#dceee3">What the product says should exist</text>
+    <text x="620" y="200" font-size="13" fill="#ffffff">Requirement · DesignFlow</text>
+    <text x="620" y="224" font-size="13" fill="#ffffff">Specification · ArchitectureDecision</text>
+    <text x="620" y="248" font-size="13" fill="#ffffff">DomainOperation · Service</text>
+    <text x="620" y="272" font-size="13" fill="#ffffff">BuildTask</text>
+    <text x="620" y="340" font-size="12" fill="#dceee3">documentation/products/{productId}/</text>
 
-    <text x="360" y="430" font-size="13" fill="#1b2430">Design → World: conformsTo · runsOn · extends · constrainedBy</text>
-    <text x="360" y="454" font-size="13" fill="#1b2430">Runtime → Design: implementsSpec · verifies · shipsIn</text>
-    <text x="360" y="478" font-size="13" fill="#1b2430">Observations cite runtime subjects. They do not move current.json.</text>
+    <rect x="880" y="100" width="260" height="300" rx="10" fill="#8a5a2b"/>
+    <text x="900" y="136" font-size="16" font-weight="650" fill="#ffffff">Runtime</text>
+    <text x="900" y="160" font-size="13" fill="#f3e6d6">What was recorded and observed</text>
+    <text x="900" y="200" font-size="13" fill="#ffffff">CodeSymbol · TestEvidence</text>
+    <text x="900" y="224" font-size="13" fill="#ffffff">Change · Release · ProductionSignal</text>
+    <text x="900" y="248" font-size="13" fill="#ffffff">Cluster and audit observations</text>
+    <text x="900" y="340" font-size="12" fill="#f3e6d6">product prefix + knowledge.observations</text>
+
+    <text x="40" y="450" font-size="13" fill="#1b2430">Design → Platform: conformsTo · runsOn · extends</text>
+    <text x="40" y="474" font-size="13" fill="#1b2430">Design → World: conformsTo · constrainedBy world constraints</text>
+    <text x="40" y="498" font-size="13" fill="#1b2430">Runtime → Design: implementsSpec · verifies · shipsIn</text>
+    <text x="40" y="522" font-size="13" fill="#1b2430">Observations cite runtime subjects. They do not move current.json.</text>
   </g>
 </svg>

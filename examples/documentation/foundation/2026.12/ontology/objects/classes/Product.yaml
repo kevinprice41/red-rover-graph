@@ -1,0 +1,18 @@
+id: Product
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: product
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- schemaVersion
+- factoryRelease
+- platformRevision
+- clientId
+- industryId
+- provides

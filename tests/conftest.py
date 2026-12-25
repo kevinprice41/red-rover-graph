@@ -27,7 +27,6 @@ def settings(tmp_path: Path) -> Settings:
         ENVIRONMENT_ID="local",
         LAKE_ROOT=lake,
         STORE_BACKEND="memory",
-        ONTOLOGY_DIR=ROOT / "ontology",
         REQUIRE_AUTH=False,
         SCRATCH_DIR=tmp_path / "scratch",
         HYDRATION_MAX_TRIPLES=200000,
@@ -41,7 +40,7 @@ def projected(settings: Settings):
     projector = Projector(settings, lake=lake, store=store)
     result = projector.project_all()
     runtime = SemanticRuntime(settings, lake=lake, store=store)
-    derived = runtime.recompute("store-pickup")
+    derived = runtime.recompute("product-b")
     gateway = Gateway(settings, lake=lake, store=store, runtime=runtime)
     return {
         "settings": settings,

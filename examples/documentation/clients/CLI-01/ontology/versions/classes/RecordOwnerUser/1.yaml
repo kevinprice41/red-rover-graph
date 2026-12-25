@@ -1,0 +1,9 @@
+id: RecordOwnerUser
+kind: class
+layer: client
+ontologyVersion: 1
+definition: A user who owns product records.
+subclassOf:
+  id: User
+  ontologyVersion: 1
+  layer: foundation

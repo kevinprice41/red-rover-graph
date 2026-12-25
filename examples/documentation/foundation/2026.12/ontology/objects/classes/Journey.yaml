@@ -1,0 +1,16 @@
+id: Journey
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: journeys
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+headings:
+- path

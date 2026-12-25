@@ -35,7 +35,6 @@ class Settings(BaseSettings):
     observe_cluster: bool = Field(default=False, alias="OBSERVE_CLUSTER")
     observe_namespace: str = Field(default="apps", alias="OBSERVE_NAMESPACE")
     scratch_dir: Path = Field(default=Path("/tmp/red-rover-graph"), alias="SCRATCH_DIR")
-    ontology_dir: Path = Field(default=Path("ontology"), alias="ONTOLOGY_DIR")
 
     @property
     def uses_s3(self) -> bool:

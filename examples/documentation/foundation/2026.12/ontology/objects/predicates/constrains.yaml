@@ -1,0 +1,28 @@
+id: constrains
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Policy
+  ontologyVersion: 1
+  layer: foundation
+- id: Decision
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Requirement
+  ontologyVersion: 1
+  layer: foundation
+- id: DomainOperation
+  ontologyVersion: 1
+  layer: foundation
+- id: Service
+  ontologyVersion: 1
+  layer: foundation
+- id: Component
+  ontologyVersion: 1
+  layer: foundation
+- id: Specification
+  ontologyVersion: 1
+  layer: foundation

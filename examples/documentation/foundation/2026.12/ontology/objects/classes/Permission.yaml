@@ -1,0 +1,16 @@
+id: Permission
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: permissions
+view: world
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+headings:
+- grant

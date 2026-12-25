@@ -16,11 +16,11 @@ def test_gateway_rest_after_project(settings):
     projected = projector.post("/project")
     assert projected.status_code == 200
     runtime = TestClient(runtime_app(settings))
-    runtime.post("/recompute", json={"productId": "store-pickup"})
+    runtime.post("/recompute", json={"productId": "product-b"})
     gateway = TestClient(gateway_app(settings))
     response = gateway.post(
         "/v1/tools/get_document",
-        json={"productId": "store-pickup", "id": "REQ-02"},
+        json={"productId": "product-b", "id": "REQ-02"},
     )
     # Separate processes do not share the in-memory store. The call is still authorized.
     assert response.status_code in {200, 404}

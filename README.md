@@ -1,6 +1,6 @@
 # Red Rover graph
 
-Semantic knowledge engine for a Red Rover environment. Documents on the lake are the authority. The projector writes the asserted graph. The semantic runtime writes findings. The gateway is the read path.
+Semantic knowledge engine for a Red Rover environment. Documents on the lake are the authority. The projector writes the asserted graph. The semantic runtime writes findings. The gateway is the read path. The published generation is also the registry of components, agents, skills, and solutions.
 
 Start at [`.docs/README.md`](.docs/README.md). The drawings are in [`.docs/visuals/`](.docs/visuals/README.md).
 
@@ -12,8 +12,7 @@ Start at [`.docs/README.md`](.docs/README.md). The drawings are in [`.docs/visua
 | --- | --- |
 | [`.docs/`](.docs/) | Migrated and expanded design |
 | [`src/redrover_graph/`](src/redrover_graph/) | Projector, runtime, and gateway |
-| [`ontology/`](ontology/) | Factory vocabulary, shapes, and policy |
-| [`examples/`](examples/) | Store-pickup corpus used by the tests |
+| [`examples/`](examples/) | Store-pickup corpus used by the tests, including the seeded factory ontology |
 | [`docker/`](docker/) | One `linux/arm64` image for all three processes |
 | [`.github/workflows/`](.github/workflows/) | CI, release, and GitOps promotion |
 
@@ -35,7 +34,13 @@ The cluster service is `semantic-gateway.knowledge.svc:8080`. There is no public
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q
-LAKE_ROOT=examples ONTOLOGY_DIR=ontology .venv/bin/python -m redrover_graph project
+LAKE_ROOT=examples .venv/bin/python -m redrover_graph project
+```
+
+To build the image and deploy it on the local k3d cluster:
+
+```sh
+./scripts/local-build.sh
 ```
 
 ## Deploy

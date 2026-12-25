@@ -1,0 +1,20 @@
+id: RegistryWorkflow
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: registry/workflows
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- harnessId
+- employs
+- permits
+- stage
+headings:
+- steps

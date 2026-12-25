@@ -1,0 +1,17 @@
+id: Organization
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: organizations
+view: world
+subclassOf: Actor
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+headings:
+- identity
+- context

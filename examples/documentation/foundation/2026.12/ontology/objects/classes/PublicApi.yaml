@@ -1,0 +1,7 @@
+id: PublicApi
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+subclassOf: Specification
+view: design

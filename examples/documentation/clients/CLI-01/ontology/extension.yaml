@@ -1,0 +1,17 @@
+schemaVersion: '1.0'
+concepts:
+  CLI01Term:
+    definition: Client terminology for CLI-01.
+    ontologyVersion: 1
+classes:
+  RecordOwnerUser:
+    ontologyVersion: 1
+    subclassOf: User
+    subclassOfVersion: 1
+    cites:
+      subclassOf:
+        id: User
+        ontologyVersion: 1
+        layer: foundation
+predicates: {}
+shapes: {}

@@ -1,0 +1,6 @@
+id: RecordOwner
+kind: concept
+layer: product
+ontologyVersion: 1
+definition: The caller who owns a product record
+stage: discovery

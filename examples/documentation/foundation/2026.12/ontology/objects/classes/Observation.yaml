@@ -1,0 +1,18 @@
+id: Observation
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: observations
+view: runtime
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- informs
+headings:
+- measure
+- observation

@@ -1,0 +1,19 @@
+id: BuildTask
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: work
+view: design
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- implements
+- dependsOn
+headings:
+- doneWhen
+- order

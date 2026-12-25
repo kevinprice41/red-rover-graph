@@ -10,7 +10,7 @@ This repository builds the graph image. Cluster desired state lives in `red-rove
 
 | Repository | Owns |
 | --- | --- |
-| `red-rover-graph` | Engine source, ontology, tests, and the `linux/arm64` image |
+| `red-rover-graph` | Engine source, tests, and the `linux/arm64` image. The ontology is loaded from the hub lake |
 | `red-rover-gitops` | Namespace `knowledge`, Deployments, NetworkPolicy, ClickHouse, and Job `clickhouse-migrate` |
 | `red-rover-platform` | Document buckets, change queue, Pod Identity, ECR, and the private cluster |
 
@@ -78,7 +78,7 @@ ClickHouse users and grants are applied by the GitOps migrate Job. Passwords sta
 ```sh
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-LAKE_ROOT=examples ONTOLOGY_DIR=ontology STORE_BACKEND=memory \
+LAKE_ROOT=examples STORE_BACKEND=memory \
   .venv/bin/python -m redrover_graph project
 ```
 
@@ -87,3 +87,9 @@ Then start the three processes on ports 8080, 8081, and 8082, or run the tests:
 ```sh
 .venv/bin/pytest -q
 ```
+
+## 8. Local cluster
+
+`scripts/local-build.sh` builds `red-rover/graph:local`, imports it into the k3d cluster named `red-rover`, and applies `deploy/local`. That overlay runs projector, runtime, and gateway in namespace `knowledge` against local ClickHouse and MinIO.
+
+The full laptop environment, including the cluster, ClickHouse, and the document lake, is started from `red-rover-local`.

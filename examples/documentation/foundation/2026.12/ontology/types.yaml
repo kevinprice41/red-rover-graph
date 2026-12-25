@@ -1,15 +1,591 @@
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 classes:
-  PlatformDecision: {collection: decisions, view: world}
-  StackContract: {collection: stack, view: world}
-  Workflow: {collection: sdlc, view: world}
-  Primitive: {collection: design-system, view: world}
-  Product: {collection: product, view: world}
-  Requirement: {collection: requirements, view: design}
-  DesignFlow: {collection: product-design, view: design}
-  Specification: {collection: specifications, view: design}
-  ArchitectureDecision: {collection: architecture, view: design}
-  CodeSymbol: {collection: code-symbols, view: runtime}
-  TestEvidence: {collection: tests, view: runtime}
-  DomainOperation: {collection: domain, view: design}
-  Service: {collection: services, view: design}
+  Decision:
+    collection: decisions
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - dependsOn
+    - archetype
+    - informedBy
+    - conformsTo
+    - governs
+    - constrains
+    headings:
+    - rule
+    - rationale
+    - archetypes
+    - decision
+    - consequences
+    - stack
+    tables:
+      archetypes:
+      - archetype
+      - obligation
+  Capability:
+    collection: stack
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - dependsOn
+    - harnessId
+    headings:
+    - boundary
+    - provides
+    tables:
+      provides:
+      - name
+      - guarantee
+  Workflow:
+    collection: sdlc
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - targets
+    - employs
+    - stage
+    headings:
+    - entry
+    - skills
+    - tools
+  Component:
+    collection: components
+    view: design
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - extends
+    - realizes
+    - usesTechnology
+    - harnessId
+    headings:
+    - tokens
+    - states
+    - experience
+    tables:
+      states:
+      - state
+      - eligibility
+      - renders
+  Skill:
+    collection: registry/skills
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - harnessId
+    - enhances
+    - references
+    - stage
+    headings:
+    - instruction
+  Agent:
+    collection: registry/agents
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - harnessId
+    - employs
+    - maySelect
+    - permits
+    - stage
+    headings:
+    - job
+    - tools
+    - outcomes
+  Tool:
+    collection: registry/tools
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - harnessId
+    - stage
+    headings:
+    - contract
+  Script:
+    collection: registry/scripts
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - harnessId
+    - permits
+    headings:
+    - contract
+  RegistryWorkflow:
+    collection: registry/workflows
+    view: foundation
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - harnessId
+    - employs
+    - permits
+    - stage
+    headings:
+    - steps
+  Product:
+    collection: product
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - schemaVersion
+    - factoryRelease
+    - platformRevision
+    - clientId
+    - industryId
+    - provides
+  Client:
+    collection: clients
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - operatesIn
+    - holds
+    - represents
+    headings:
+    - identity
+    - context
+  Industry:
+    collection: industries
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - domain
+    - practices
+  Policy:
+    collection: policies
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - appliesTo
+    - derivedFrom
+    - constrains
+    headings:
+    - rule
+    - rationale
+  DiscoveryRun:
+    collection: discovery
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - derivedFrom
+    - kind
+    headings:
+    - question
+    - method
+    - findings
+    tables:
+      findings:
+      - id
+      - statement
+      - evidence
+  SourceEvidence:
+    collection: evidence
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - derivedFrom
+    - kind
+    headings:
+    - origin
+    - method
+    - excerpt
+  Requirement:
+    collection: requirements
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - derivedFrom
+    - realizedBy
+    headings:
+    - problem
+    - behavior
+    - acceptance
+    tables:
+      acceptance:
+      - id
+      - given
+      - when
+      - then
+  DesignFlow:
+    collection: product-design
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - specifies
+    - uses
+    headings:
+    - behavior
+    - experience
+    - states
+    tables:
+      states:
+      - state
+      - actor
+      - screen
+      - action
+  DomainOperation:
+    collection: domain
+    view: design
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - allocatedTo
+    - constrainedBy
+    headings:
+    - entity
+    - operation
+    - effect
+    - data
+  Service:
+    collection: services
+    view: design
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - constrainedBy
+    - usesTechnology
+    headings:
+    - archetype
+    - repository
+  Specification:
+    collection: specifications
+    view: design
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - specifies
+    - usesTechnology
+    - authentication
+    headings:
+    - outcomes
+    - interfaces
+    - data
+    tables:
+      outcomes:
+      - state
+      - result
+      - effect
+  Interface:
+    collection: interfaces
+    view: design
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - decomposesInto
+    - governs
+    headings:
+    - contract
+    - inputs
+    - outputs
+  BuildTask:
+    collection: work
+    view: design
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - implements
+    - dependsOn
+    headings:
+    - doneWhen
+    - order
+  Implementation:
+    collection: implementations
+    view: runtime
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - path
+    - symbol
+    - revision
+    - sourceSha256
+    - implements
+    - observedBy
+    headings:
+    - implements
+  Verification:
+    collection: verifications
+    view: runtime
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - verifies
+    headings:
+    - procedure
+    - result
+  Change:
+    collection: changes
+    view: runtime
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - guidedBy
+    - shipsIn
+    headings:
+    - revision
+    - summary
+  Release:
+    collection: releases
+    view: runtime
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - emitsTelemetry
+    - deployedTo
+    headings:
+    - build
+    - environment
+    - changes
+    tables:
+      changes:
+      - id
+      - summary
+  Observation:
+    collection: observations
+    view: runtime
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - informs
+    headings:
+    - measure
+    - observation
+  Actor:
+    collection: 
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - identity
+  Organization:
+    collection: organizations
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - identity
+    - context
+  Group:
+    collection: groups
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - belongsTo
+    headings:
+    - identity
+    - purpose
+  User:
+    collection: users
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - belongsTo
+    - memberOf
+    - assumes
+    - interactsWith
+    - experiences
+    - prefers
+    headings:
+    - identity
+    - context
+  Role:
+    collection: roles
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - grants
+    headings:
+    - responsibility
+  Permission:
+    collection: permissions
+    view: world
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - grant
+  Feature:
+    collection: features
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - supports
+    headings:
+    - behavior
+  Objective:
+    collection: objectives
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - outcome
+  Journey:
+    collection: journeys
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - path
+  Interaction:
+    collection: interactions
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    - resultsIn
+    headings:
+    - experience
+  Preference:
+    collection: preferences
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - choice
+  Outcome:
+    collection: outcomes
+    view: product
+    envelope:
+    - id
+    - type
+    - name
+    - status
+    - schemaVersion
+    headings:
+    - result

@@ -90,12 +90,25 @@ class FilesystemLake(Lake):
         return "local"
 
 
+def s3_client():
+    """S3 client. Local MinIO sets AWS_ENDPOINT_URL and path-style addressing."""
+    import os
+
+    import boto3
+    from botocore.config import Config
+
+    endpoint = os.environ.get("AWS_ENDPOINT_URL") or os.environ.get("S3_ENDPOINT_URL") or ""
+    kwargs: dict[str, Any] = {}
+    if endpoint:
+        kwargs["endpoint_url"] = endpoint
+        kwargs["config"] = Config(s3={"addressing_style": "path"})
+    return boto3.client("s3", **kwargs)
+
+
 class S3Lake(Lake):
     def __init__(self, settings: Settings):
-        import boto3
-
         self.settings = settings
-        self.client = boto3.client("s3")
+        self.client = s3_client()
         self.foundation_bucket = settings.foundation_bucket or settings.product_bucket
         self.product_bucket = settings.product_bucket or settings.foundation_bucket
 

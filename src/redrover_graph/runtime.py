@@ -14,8 +14,13 @@ from rdflib.namespace import RDF, RDFS
 from redrover_graph.config import Settings
 from redrover_graph.identity import urn, view_for
 from redrover_graph.lake import Lake, open_lake
-from redrover_graph.ontology import load_ontology
+from redrover_graph.ontology import (
+    default_factory_release,
+    load_ontology_from_lake,
+    merge_product_ontology,
+)
 from redrover_graph.store import MemoryStore, open_store, utcnow
+from redrover_graph.telemetry import emit_otlp_log
 
 RR = Namespace("https://red-rover.local/vocab#")
 PROV = Namespace("http://www.w3.org/ns/prov#")
@@ -30,8 +35,10 @@ class SemanticRuntime:
         self.settings = settings
         self.lake = lake or open_lake(settings)
         self.store = store or open_store(settings)
-        self.ontology_dir = settings.ontology_dir if settings.ontology_dir.exists() else Path("ontology")
-        self.ontology = load_ontology(self.ontology_dir) if self.ontology_dir.exists() else {"turtle": {}}
+        self.ontology = load_ontology_from_lake(self.lake, default_factory_release(self.lake))
+
+    def ontology_for(self, product_id: str) -> dict[str, Any]:
+        return merge_product_ontology(self.lake, product_id)
 
     def current_generation(self, product_id: str) -> dict[str, Any] | None:
         return self.lake.read_json(f"documentation/projections/product/{product_id}/current.json")
@@ -46,10 +53,11 @@ class SemanticRuntime:
             shutil.rmtree(scratch)
         scratch.mkdir(parents=True, exist_ok=True)
         try:
-            graph, triples = self.hydrate(product_id, generation)
+            ontology = self.ontology_for(product_id)
+            graph, triples = self.hydrate(product_id, generation, ontology)
             if len(triples) > self.settings.hydration_max_triples:
                 raise HydrationBound("hydration.bound")
-            shacl = self._shacl(graph)
+            shacl = self._shacl(graph, ontology)
             inferred = self._owlrl(graph)
             findings, assertions = self._reconcile(product_id, generation, graph, pointer, shacl, inferred)
             recorded = utcnow()
@@ -85,7 +93,13 @@ class SemanticRuntime:
             if scratch.exists():
                 shutil.rmtree(scratch, ignore_errors=True)
 
-    def hydrate(self, product_id: str, generation: int) -> tuple[Graph, list[tuple[str, str, str]]]:
+    def hydrate(
+        self,
+        product_id: str,
+        generation: int,
+        ontology: dict[str, Any] | None = None,
+    ) -> tuple[Graph, list[tuple[str, str, str]]]:
+        ontology = ontology or self.ontology_for(product_id)
         graph = Graph()
         graph.bind("rr", RR)
         triples: list[tuple[str, str, str]] = []
@@ -122,7 +136,7 @@ class SemanticRuntime:
                 )
             )
             triples.append((observation["subject"], observation["predicate"], observation["object"]))
-        vocab = (self.ontology.get("turtle") or {}).get("vocabulary.ttl")
+        vocab = (ontology.get("turtle") or {}).get("vocabulary.ttl")
         if vocab:
             graph.parse(data=vocab, format="turtle")
         return graph, triples
@@ -132,7 +146,7 @@ class SemanticRuntime:
         if pointer is None:
             return {"error": "missing"}
         generation = int(generation or pointer["generation"])
-        graph, triples = self.hydrate(product_id, generation)
+        graph, triples = self.hydrate(product_id, generation, self.ontology_for(product_id))
         if len(triples) > self.settings.hydration_max_triples:
             return {"error": "hydration.bound"}
         result = graph.query(sparql)
@@ -152,8 +166,8 @@ class SemanticRuntime:
         written.extend(self._observe_decisions())
         return written
 
-    def _shacl(self, graph: Graph) -> dict[str, Any]:
-        shapes = (self.ontology.get("turtle") or {}).get("shapes.ttl")
+    def _shacl(self, graph: Graph, ontology: dict[str, Any] | None = None) -> dict[str, Any]:
+        shapes = ((ontology or self.ontology).get("turtle") or {}).get("shapes.ttl")
         if not shapes:
             return {"conforms": True, "report": []}
         try:
@@ -302,7 +316,7 @@ class SemanticRuntime:
                         [record["id"], target, observation.get("observation_id", "")],
                     )
                 )
-            runs = [edge for edge in edges if edge["subject"] == record["id"] and edge["relation"] == "runsOn"]
+            runs = [edge for edge in edges if edge["subject"] == record["id"] and edge["relation"] == "usesTechnology"]
             if runs and observation and observation["object"] == "authenticated":
                 pass
 
@@ -407,7 +421,7 @@ class SemanticRuntime:
 
             if not isinstance(self.store, ClickHouseStore):
                 return []
-            rows = self.store.client.query(
+            rows = self.store._query(
                 """
                 SELECT
                   LogAttributes['red-rover.resource'] AS resource,
@@ -453,6 +467,7 @@ class SemanticRuntime:
                 "red-rover.policy_version": pointer.get("factoryRelease") or "",
             }
             print(json.dumps(line), flush=True)
+            emit_otlp_log(line)
 
     def _finding(
         self,

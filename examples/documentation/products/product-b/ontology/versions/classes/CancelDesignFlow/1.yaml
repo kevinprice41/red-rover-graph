@@ -1,0 +1,9 @@
+id: CancelDesignFlow
+kind: class
+layer: product
+ontologyVersion: 1
+stage: design
+subclassOf:
+  id: DesignFlow
+  ontologyVersion: 1
+  layer: foundation

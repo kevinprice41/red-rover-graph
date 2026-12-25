@@ -1,0 +1,17 @@
+id: Interaction
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: interactions
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- resultsIn
+headings:
+- experience

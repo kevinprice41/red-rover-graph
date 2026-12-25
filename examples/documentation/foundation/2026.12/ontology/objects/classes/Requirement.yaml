@@ -1,0 +1,26 @@
+id: Requirement
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: requirements
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- derivedFrom
+- realizedBy
+headings:
+- problem
+- behavior
+- acceptance
+tables:
+  acceptance:
+  - id
+  - given
+  - when
+  - then

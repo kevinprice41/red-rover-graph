@@ -1,0 +1,11 @@
+id: decomposesInto
+kind: predicate
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+domain:
+- id: Any
+  ontologyVersion: 1
+  layer: foundation
+range:
+- id: Any

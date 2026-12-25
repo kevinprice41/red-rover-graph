@@ -1,0 +1,6 @@
+id: CancelFlow
+kind: concept
+layer: product
+ontologyVersion: 1
+definition: The product path that cancels from confirmation
+stage: design

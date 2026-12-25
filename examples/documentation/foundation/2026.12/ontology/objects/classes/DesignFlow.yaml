@@ -1,0 +1,26 @@
+id: DesignFlow
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: product-design
+view: product
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- specifies
+- uses
+headings:
+- behavior
+- experience
+- states
+tables:
+  states:
+  - state
+  - actor
+  - screen
+  - action

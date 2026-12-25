@@ -1,0 +1,23 @@
+id: Agent
+kind: class
+layer: foundation
+ontologyVersion: 1
+factoryRelease: '2026.12'
+collection: registry/agents
+view: foundation
+subclassOf: Artifact
+envelope:
+- id
+- type
+- name
+- status
+- schemaVersion
+- harnessId
+- employs
+- maySelect
+- permits
+- stage
+headings:
+- job
+- tools
+- outcomes

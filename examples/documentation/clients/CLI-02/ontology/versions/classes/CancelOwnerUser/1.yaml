@@ -1,0 +1,9 @@
+id: CancelOwnerUser
+kind: class
+layer: client
+ontologyVersion: 1
+definition: A user who may cancel records they own.
+subclassOf:
+  id: User
+  ontologyVersion: 1
+  layer: foundation
