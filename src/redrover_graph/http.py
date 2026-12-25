@@ -49,21 +49,27 @@ def _health(app: FastAPI, process: str, ready_fn) -> None:
         return Response(payload, media_type=content_type)
 
 
-def projector_app(settings: Settings | None = None) -> FastAPI:
+def projector_app(settings: Settings | None = None, projector: Projector | None = None) -> FastAPI:
     settings = settings or load_settings()
-    store = open_store(settings)
-    projector = Projector(settings, store=store)
+    projector = projector or Projector(settings)
+    store = projector.store
     app = FastAPI(title="Red Rover projector", docs_url=None, redoc_url=None)
     app.state.projector = projector
     _health(app, "projector", store.ping)
 
     @app.post("/project")
-    def project() -> dict[str, Any]:
-        return projector.project_all()
+    def project(productId: str | None = None) -> dict[str, Any]:
+        with projector.lock:
+            if productId is not None:
+                if productId in {"", ".", ".."} or "/" in productId:
+                    raise HTTPException(400, "invalid productId")
+                return projector.project_changes({f"documentation/products/{productId}/product.md"})
+            return projector.project_all()
 
     @app.post("/rebuild")
     def rebuild() -> dict[str, Any]:
-        return projector.rebuild()
+        with projector.lock:
+            return projector.rebuild()
 
     instrument_app(app)
     return app

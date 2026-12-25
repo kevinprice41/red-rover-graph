@@ -19,3 +19,4 @@ build/
 scratch/
 /tmp/
 examples/documentation/projections/
+examples/.hydration/

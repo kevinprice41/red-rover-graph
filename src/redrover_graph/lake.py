@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import re
+import tempfile
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -65,29 +69,40 @@ class FilesystemLake(Lake):
         return self.root / key
 
     def list_keys(self, prefix: str) -> list[str]:
-        keys: list[str] = []
-        search_root = self.root / "documentation" if (self.root / "documentation").exists() else self.root
-        for path in search_root.rglob("*"):
-            if not path.is_file():
-                continue
-            rel = str(path.relative_to(self.root))
-            if not rel.startswith("documentation/") and search_root != self.root:
-                rel = f"documentation/{path.relative_to(search_root)}"
-            if rel.startswith(prefix):
-                keys.append(rel)
-        return sorted(set(keys))
+        directory = self.root / prefix if prefix.endswith("/") else (self.root / prefix).parent
+        return sorted(str(p.relative_to(self.root)) for p in directory.rglob("*")
+                      if p.is_file() and str(p.relative_to(self.root)).startswith(prefix))
 
     def get(self, key: str, version_id: str | None = None) -> LakeObject | None:
         path = self._path(key)
-        if not path.exists():
+        key_hash = hashlib.sha256(key.encode()).hexdigest()
+        blobs = self.root / ".hydration" / "blobs" / key_hash
+        if version_id and version_id != "local":
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", version_id):
+                return None
+            path = blobs / version_id[7:]
+        try:
+            raw = path.read_bytes()
+        except FileNotFoundError:
             return None
-        return LakeObject(key=key, body=path.read_text(encoding="utf-8"), version_id=version_id or "local", bucket="local")
+        version = "sha256:" + hashlib.sha256(raw).hexdigest()
+        if not version_id and not key.startswith("documentation/projections/"):
+            snapshot = blobs / version[7:]
+            if not snapshot.exists():
+                self._atomic_write(snapshot, raw)
+        return LakeObject(key, raw.decode("utf-8"), version, "local")
+
+    @staticmethod
+    def _atomic_write(path: Path, raw: bytes) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, prefix=".hydration-") as temp:
+            temp.write(raw)
+        os.replace(temp.name, path)
 
     def put(self, key: str, body: str, bucket: str | None = None) -> str:
-        path = self._path(key)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(body, encoding="utf-8")
-        return "local"
+        raw = body.encode("utf-8")
+        self._atomic_write(self._path(key), raw)
+        return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
 def s3_client():

@@ -14,7 +14,7 @@ The review profile runs one projector replica. Publishing a generation is one po
 
 | Event | Action |
 | --- | --- |
-| Product document created or updated | Replace that document’s rows, re-resolve edges, publish when foundation targets resolve |
+| Product document created or updated | Reuse cached parses, resolve the scoped candidate, and publish its complete row set when the hold checks pass |
 | Product document removed | Drop its rows. Incoming edges become unresolved |
 | `product.md` pin changed | Reconcile the product against the new foundation generation |
 | Factory prefix written | Project that release, then products pinned to it |
@@ -117,3 +117,13 @@ That walk is asserted data. The example corpus is under [examples/documentation]
 | Foundation target missing | Stays | Stays | Previous generation |
 | Runtime job failed | Already moved | Previous derived set | Asserted tools work. Derived tools return pending |
 | Hydration bound | Already moved | Previous derived set | `hydration.bound` |
+
+## Incremental publication
+
+A filesystem projector watches the documentation tree. The queue consumer coalesces keys from each receive batch and acknowledges after processing. Both route product changes to the owning product. Factory, platform, industry and client changes select products by their pins. README files, generated ontology reference pages and projection artifacts do not schedule a graph write. HTTP callers may use `POST /project?productId=product-b` for a scoped reconciliation. The parameterless route walks all scopes.
+
+Each candidate is a complete scoped generation. Parsing is cached by document contents, version and ontology contract. The input digest includes the pinned upstream generations and effective ontology. A duplicate event leaves the generation unchanged. Validation holds write `held.json` before any asserted rows are inserted. A successful publication stores records, links, search chunks, ontology and source manifest before advancing `current.json`. A retired product stops serving its implicit current generation. Explicit historical generations remain addressable.
+
+The local lake retains source bytes under `.hydration/blobs/` by key and SHA-256. New product manifests record their factory/platform generations and client/industry object pins. Gateway reads use those published partitions. A product generation number can differ from either upstream generation number. Earlier manifests use the previous lookup behavior. The runtime checks the published product generation and observed values/evidence before scheduling another derived computation. A derived failure does not roll back the asserted publication.
+
+For a direct-save smoke test, run the Hub local graph runner, record both product pointers, edit a Product B document and wait for the next Product B pointer. Product A should keep its generation. Request the original Product B generation with `get_document` and `includeBody` to check its cited bytes. For repair, keep a single projector writer while running an explicit rebuild.

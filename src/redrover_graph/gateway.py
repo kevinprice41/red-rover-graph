@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import copy
 from typing import Any
 
 from redrover_graph.auth import AuthError, Caller, authenticate, authorize_product
@@ -13,10 +14,10 @@ from redrover_graph.ontology import (
     default_factory_release,
     load_ontology_from_lake,
     merge_ontology,
-    merge_product_ontology,
     ontology_view,
     product_factory_release,
 )
+from redrover_graph.published import PublishedView, published_manifest
 from redrover_graph.registry import (
     REGISTRY_PREDICATES,
     in_query_scope,
@@ -71,14 +72,22 @@ class Gateway:
         caller = authenticate(self.settings, authorization)
         product_id = arguments.get("productId") or arguments.get("product_id")
         authorize_product(caller, product_id)
-        handler = getattr(self, tool)
+        reader = self
+        pointer = None
+        if product_id:
+            pointer = published_manifest(self.lake, product_id, arguments.get("generation"))
+            arguments = {**arguments, "generation": pointer["generation"]}
+            reader = copy(self)
+            reader._read_manifest = pointer
+            if "upstream" in pointer:
+                reader.store = PublishedView(self.store, self.lake, pointer)
+        handler = getattr(reader, tool)
         if tool in {"query_registry", "get_registry_entry"}:
             result = handler(arguments, caller)
         else:
             result = handler(arguments)
-        pointer = self._pointer(product_id) if product_id else None
         if pointer:
-            result["projectionVersion"] = pointer["generation"]
+            result["projectionVersion"] = int(arguments.get("generation") or pointer["generation"])
             result.setdefault("generation", arguments.get("generation") or pointer["generation"])
         return result
 
@@ -125,7 +134,8 @@ class Gateway:
         predicate = arguments.get("predicate")
         if predicate not in FOUNDATION_HOPS:
             raise ValueError(
-                "continue_in_foundation requires conformsTo, usesTechnology, extends, constrainedBy, constrains, deployedTo, employs, enhances, maySelect, or permits"
+                "continue_in_foundation requires conformsTo, usesTechnology, extends, constrainedBy, "
+                "constrains, deployedTo, employs, enhances, maySelect, or permits"
             )
         edges = [
             edge
@@ -287,7 +297,7 @@ class Gateway:
             release = default_factory_release(self.lake)
         try:
             if product_id:
-                merged = merge_product_ontology(self.lake, str(product_id), release)
+                merged = self.runtime.ontology_for(str(product_id), arguments.get("generation"))
             else:
                 merged = merge_ontology(load_ontology_from_lake(self.lake, release), None)
         except OntologyError as exc:
@@ -457,11 +467,13 @@ class Gateway:
             raise ValueError("id is required")
         if product_id:
             pointer = self._pointer(str(product_id))
-            if pointer is None:
+            if pointer is None or (pointer.get("status") == "retired" and not arguments.get("generation")):
                 raise KeyError(f"No published generation for {product_id}")
             generation = int(arguments.get("generation") or pointer["generation"])
             if generation > int(pointer["generation"]):
                 raise KeyError("A future generation is invisible")
+            if generation != pointer["generation"]:
+                pointer = self.lake.read_json(f"documentation/projections/product/{product_id}/{generation}/manifest.json") or {}
             pin = {
                 "factoryRelease": str(pointer.get("factoryRelease") or ""),
                 "platformRevision": str(pointer.get("platformRevision") or ""),
@@ -475,7 +487,7 @@ class Gateway:
         if not product_id:
             raise ValueError("productId is required")
         pointer = self._pointer(product_id)
-        if pointer is None:
+        if pointer is None or (pointer.get("status") == "retired" and not arguments.get("generation")):
             raise KeyError(f"No published generation for {product_id}")
         generation = int(arguments.get("generation") or pointer["generation"])
         if generation > int(pointer["generation"]):
@@ -490,7 +502,7 @@ class Gateway:
     def _pointer(self, product_id: str | None) -> dict[str, Any] | None:
         if not product_id:
             return None
-        return self.lake.read_json(f"documentation/projections/product/{product_id}/current.json")
+        return getattr(self, "_read_manifest", None) or self.lake.read_json(f"documentation/projections/product/{product_id}/current.json")
 
     def _visible_record(self, hub: str, generation: int, product_id: str) -> dict[str, Any]:
         record = lookup_record(self.store, hub, generation)

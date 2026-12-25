@@ -1,5 +1,7 @@
 # Semantic knowledge engine
 
+[Understand scoped projection and generation replay](engine.md#incremental-publication).
+
 The engine constructs, validates, reconciles, and serves the knowledge in the Red Rover document hub. Documents on the lake are the authority. The graph a reader walks is a projection of those documents. Derived conclusions sit beside the projection and cite it. The same projection is the registry of components, agents, skills, and solutions that harness agents query.
 
 The environment has an opinionated foundation and four dynamic views: world, product, design, and runtime.

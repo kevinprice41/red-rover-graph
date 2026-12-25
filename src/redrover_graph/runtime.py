@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import uuid
-from pathlib import Path
+from copy import copy
 from typing import Any
 
 from rdflib import Graph, Literal, Namespace, URIRef
@@ -19,6 +19,7 @@ from redrover_graph.ontology import (
     load_ontology_from_lake,
     merge_product_ontology,
 )
+from redrover_graph.published import PublishedView, published_manifest
 from redrover_graph.store import MemoryStore, open_store, utcnow
 from redrover_graph.telemetry import emit_otlp_log
 
@@ -37,7 +38,11 @@ class SemanticRuntime:
         self.store = store or open_store(settings)
         self.ontology = load_ontology_from_lake(self.lake, default_factory_release(self.lake))
 
-    def ontology_for(self, product_id: str) -> dict[str, Any]:
+    def ontology_for(self, product_id: str, generation: int | None = None) -> dict[str, Any]:
+        if generation:
+            saved = self.lake.read_json(f"documentation/projections/product/{product_id}/{generation}/ontology.json")
+            if saved is not None:
+                return saved
         return merge_product_ontology(self.lake, product_id)
 
     def current_generation(self, product_id: str) -> dict[str, Any] | None:
@@ -48,12 +53,16 @@ class SemanticRuntime:
         if pointer is None:
             return {"status": "missing", "productId": product_id}
         generation = int(generation or pointer["generation"])
+        pointer = published_manifest(self.lake, product_id, generation)
+        if "upstream" in pointer:
+            self = copy(self)
+            self.store = PublishedView(self.store, self.lake, pointer)
         scratch = self.settings.scratch_dir / f"{product_id}-{generation}"
         if scratch.exists():
             shutil.rmtree(scratch)
         scratch.mkdir(parents=True, exist_ok=True)
         try:
-            ontology = self.ontology_for(product_id)
+            ontology = self.ontology_for(product_id, generation)
             graph, triples = self.hydrate(product_id, generation, ontology)
             if len(triples) > self.settings.hydration_max_triples:
                 raise HydrationBound("hydration.bound")
@@ -99,7 +108,7 @@ class SemanticRuntime:
         generation: int,
         ontology: dict[str, Any] | None = None,
     ) -> tuple[Graph, list[tuple[str, str, str]]]:
-        ontology = ontology or self.ontology_for(product_id)
+        ontology = ontology or self.ontology_for(product_id, generation)
         graph = Graph()
         graph.bind("rr", RR)
         triples: list[tuple[str, str, str]] = []
@@ -146,7 +155,11 @@ class SemanticRuntime:
         if pointer is None:
             return {"error": "missing"}
         generation = int(generation or pointer["generation"])
-        graph, triples = self.hydrate(product_id, generation, self.ontology_for(product_id))
+        pointer = published_manifest(self.lake, product_id, generation)
+        if "upstream" in pointer:
+            self = copy(self)
+            self.store = PublishedView(self.store, self.lake, pointer)
+        graph, triples = self.hydrate(product_id, generation, self.ontology_for(product_id, generation))
         if len(triples) > self.settings.hydration_max_triples:
             return {"error": "hydration.bound"}
         result = graph.query(sparql)

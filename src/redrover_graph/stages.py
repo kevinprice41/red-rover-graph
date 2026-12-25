@@ -23,7 +23,7 @@ STAGES: dict[str, dict[str, Any]] = {
         "agent": "AGT-DESIGN",
         "harnessId": "factory.design",
         "workflow": "WFL-DESIGN",
-        "reads": ["product", "clients", "industries", "policies", "requirements", "product-design", "components", "registry/components"],
+        "reads": ["product", "clients", "industries", "policies", "requirements", "discovery", "evidence", "design-system", "product-design", "components", "registry/components"],
         "writes": ["product-design", "components"],
         "foundation": ["design-system"],
         "registryKinds": ["agent", "skill", "tool", "component"],

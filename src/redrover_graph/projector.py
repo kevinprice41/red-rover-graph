@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
+import threading
+from dataclasses import replace
+from functools import lru_cache
 from typing import Any
+from urllib.parse import unquote_plus
 
 from redrover_graph.config import Settings
 from redrover_graph.documents import Document, Finding, parse_document
-from redrover_graph.identity import FOUNDATION_HOPS, hub_id, parse_key, view_for
+from redrover_graph.identity import FOUNDATION_HOPS, hub_id, is_foreign_key, parse_key, view_for
 from redrover_graph.lake import Lake, open_lake
 from redrover_graph.ontology import (
     default_factory_release,
@@ -21,6 +27,7 @@ HOLD_CODES = {"reference.foundation", "conformance.platform", "conformance.arche
 
 class Projector:
     def __init__(self, settings: Settings, lake: Lake | None = None, store: MemoryStore | None = None):
+        self.lock = threading.RLock()
         self.settings = settings
         self.lake = lake or open_lake(settings)
         self.store = store or open_store(settings)
@@ -51,11 +58,45 @@ class Projector:
             results["products"].append(self.project_product(product_id))
         return results
 
+    def project_changes(self, keys: set[str]) -> dict[str, Any]:
+        affected: dict[str, set[str]] = {k: set() for k in ("products", "foundation", "platform", "clients", "industries")}
+        for key in keys:
+            parts = key.split("/")
+            if len(parts) < 4 or parts[0] != "documentation" or parts[1] not in affected:
+                continue
+            if any(segment in {"", ".", ".."} for segment in parts):
+                continue
+            if key.endswith("/README.md") or "/ontology/reference/" in key:
+                continue
+            if parts[1:3] == ["foundation", "platform"]:
+                affected["platform"].add(parts[3])
+            else:
+                affected[parts[1]].add(parts[2])
+        result = {"foundation": [], "products": []}
+        for release in sorted(affected["foundation"]):
+            result["foundation"].append(self.project_foundation(release))
+        for revision in sorted(affected["platform"]):
+            result["foundation"].append(self.project_platform(revision))
+        shared = {"foundation": "factoryRelease", "platform": "platformRevision", "clients": "clientId", "industries": "industryId"}
+        if any(affected[layer] for layer in shared):
+            for product in self._product_ids():
+                pins = self._pin(product) or {}
+                if any(pins.get(pin) in affected[layer] for layer, pin in shared.items()):
+                    affected["products"].add(product)
+        for product in sorted(affected["products"]):
+            if self._pin(product):
+                result["products"].append(self.project_product(product))
+            else:
+                previous = self.current("product", product)
+                if previous and previous.get("status") != "retired":
+                    self.lake.write_json(f"documentation/projections/product/{product}/current.json", {**previous, "status": "retired"})
+        return result
+
     def project_foundation(self, release: str) -> dict[str, Any]:
         ontology = self.foundation_ontology(release)
         docs = [
             doc
-            for doc in self._parse_all(ontology=ontology, foundation=ontology)
+            for doc in self._parse_all([f"documentation/foundation/{release}/"], ontology=ontology, foundation=ontology)
             if doc.address.corpus == "foundation" and doc.address.scope == release and doc.address.collection != "contracts"
         ]
         generation = self._next_generation("foundation", release)
@@ -64,7 +105,7 @@ class Projector:
     def project_platform(self, revision: str) -> dict[str, Any]:
         docs = [
             doc
-            for doc in self._parse_all()
+            for doc in self._parse_all([f"documentation/foundation/platform/{revision}/"])
             if doc.address.corpus == "foundation" and doc.address.scope == revision
         ]
         generation = self._next_generation("platform", revision)
@@ -75,11 +116,28 @@ class Projector:
         release = (pin or {}).get("factoryRelease") or self._default_release()
         foundation = self.foundation_ontology(release)
         ontology = self.ontology_for_product(product_id)
+        prefixes = [f"documentation/products/{product_id}/", f"documentation/foundation/{release}/"]
+        if pin and pin["platformRevision"]:
+            prefixes.append(f"documentation/foundation/platform/{pin['platformRevision']}/")
         docs = [
             doc
-            for doc in self._parse_all(product_id=product_id, ontology=ontology, foundation=foundation)
+            for doc in self._parse_all(prefixes, product_id=product_id, ontology=ontology, foundation=foundation)
             if doc.address.scope == product_id or doc.address.corpus == "foundation"
         ]
+        if pin and pin["designSystem"]:
+            client, system = pin["clientId"], pin["designSystem"]
+            if not all(re.fullmatch(r"[A-Za-z0-9_-]+", part) for part in (client, system)):
+                raise ValueError("Invalid client design-system pin")
+            key = f"documentation/clients/{client}/design-system/{system}.md"
+            source = self.lake.get(key)
+            if source is None:
+                raise KeyError(f"Missing pinned client design system {key}")
+            alias = f"documentation/products/{product_id}/design-system/{system}.md"
+            document = parse_document(alias, source.body, version_id=source.version_id, bucket=source.bucket, ontology=ontology)
+            if document is None or any(item.id == document.id for item in docs):
+                raise ValueError(f"Invalid or duplicate design-system address {alias}")
+            document.address = replace(document.address, key=key)
+            docs.append(document)
         product_docs = [doc for doc in docs if doc.address.corpus == "product" and doc.address.scope == product_id]
         generation = self._next_generation("product", product_id)
         return self._publish("product", product_id, generation, product_docs, pin=pin, catalog=docs, ontology=ontology)
@@ -101,9 +159,12 @@ class Projector:
             for child in doc.children:
                 child_index[child["id"]] = child
         findings: list[Finding] = []
-        for key in self.lake.foreign_keys():
-            findings.append(Finding("path.foreign", key, f"Foreign object {key} is not a hub document."))
+        prefix = {"foundation": "foundation", "platform": "foundation/platform", "product": "products"}[corpus]
+        for key in self.lake.list_keys(f"documentation/{prefix}/{scope}/"):
+            if is_foreign_key(key):
+                findings.append(Finding("path.foreign", key, f"Foreign object {key} is not a hub document."))
 
+        code_rows = []
         resolved_edges = []
         records = []
         for doc in docs:
@@ -115,8 +176,6 @@ class Projector:
                 record["factoryRelease"] = doc.envelope.get("factoryRelease")
                 record["platformRevision"] = doc.envelope.get("platformRevision")
             records.append(record)
-            self.store.put_record(record)
-            self.store.put_chunk({"id": doc.id, "generation": generation, "text": doc.body})
             if doc.address.corpus == "product":
                 part = {
                     "subject": doc.id,
@@ -131,7 +190,6 @@ class Projector:
                 }
                 if doc.address.collection != "product":
                     resolved_edges.append(part)
-                    self.store.put_edge(part)
             for child in doc.children:
                 child_edge = {
                     "subject": child["id"],
@@ -145,13 +203,11 @@ class Projector:
                     "anchor": record["anchor"],
                 }
                 resolved_edges.append(child_edge)
-                self.store.put_edge(child_edge)
             for edge in doc.edges:
                 resolved = self._resolve_edge(doc, edge, generation, index, child_index, pin, findings)
                 resolved_edges.append(resolved)
-                self.store.put_edge(resolved)
             if doc.address.class_name == "Implementation":
-                self.store.put_code(
+                code_rows.append(
                     {
                         "id": doc.id,
                         "generation": generation,
@@ -206,18 +262,53 @@ class Projector:
                 for doc in docs
             ],
         }
-        prefix = f"documentation/projections/{corpus}/{scope}/{generation}"
-        self.lake.put(f"{prefix}/manifest.json", json.dumps(manifest, indent=2) + "\n")
-        self.lake.put(
-            f"{prefix}/records.ndjson",
-            "".join(json.dumps(row) + "\n" for row in records),
-        )
-        self.lake.put(
-            f"{prefix}/links.ndjson",
-            "".join(json.dumps(row) + "\n" for row in resolved_edges),
-        )
+        upstream = {}
+        for band, field in (("foundation", "factoryRelease"), ("platform", "platformRevision")):
+            target = (pin or {}).get(field)
+            head = self.current(band, target) if target else None
+            if head:
+                upstream[band] = {"scope": target, "generation": head["generation"]}
+        manifest["upstream"] = upstream
+        inputs = {
+            "format": 2, "upstream": upstream, "pin": pin, "ontology": ontology, "embedding": self.settings.embedding_model,
+            "sources": sorted((doc.address.key, doc.content_hash) for doc in catalog),
+            "findings": manifest["findings"],
+        }
+        digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, default=sorted).encode()).hexdigest()
+        manifest["inputDigest"] = digest
         if hold:
-            return {"published": False, "pointer": previous, "manifest": manifest, "held": [item.as_dict() for item in hold]}
+            self.lake.write_json(f"documentation/projections/{corpus}/{scope}/held.json", manifest)
+            return {"published": False, "pointer": previous, "manifest": manifest, "held": manifest["findings"]}
+        unchanged = previous and previous.get("status") != "retired" and previous.get("inputDigest") == digest
+        if unchanged:
+            previous_generation = previous["generation"]
+            existing = {row["id"] for row in self.store.records(previous_generation, scope if corpus == "product" else None)}
+            if all(doc.id in existing for doc in docs):
+                return {"published": False, "unchanged": True, "pointer": previous}
+            # Repopulate the same generation in a fresh local memory store.
+            generation = previous_generation
+            for row in [*records, *resolved_edges, *code_rows]:
+                row["generation"] = generation
+        if not unchanged:
+            # A crash between table writes and publication must never recycle those row keys.
+            self.lake.write_json(f"documentation/projections/{corpus}/{scope}/attempt.json", {"generation": generation})
+        for doc, record in zip(docs, records, strict=True):
+            self.store.put_record(record)
+            self.store.put_chunk({"id": doc.id, "generation": generation, "text": doc.body})
+        for row in resolved_edges:
+            self.store.put_edge(row)
+        for row in code_rows:
+            self.store.put_code(row)
+        if unchanged:
+            return {"published": False, "restored": True, "pointer": previous}
+        prefix = f"documentation/projections/{corpus}/{scope}/{generation}"
+        self.lake.put(f"{prefix}/records.ndjson", "".join(json.dumps(row) + "\n" for row in records))
+        self.lake.put(f"{prefix}/links.ndjson", "".join(json.dumps(row) + "\n" for row in resolved_edges))
+        chunks = [json.dumps({"id": doc.id, "text": doc.body}) for doc in docs]
+        self.lake.put(f"{prefix}/chunks.ndjson", "".join(row + "\n" for row in chunks))
+        if ontology is not None:
+            self.lake.put(f"{prefix}/ontology.json", json.dumps(ontology, sort_keys=True, default=sorted))
+        self.lake.write_json(f"{prefix}/manifest.json", manifest)
         pointer = {key: manifest[key] for key in manifest if key not in {"sources", "findings"}}
         pointer["findings"] = manifest["findings"]
         self.lake.write_json(pointer_key, pointer)
@@ -350,10 +441,12 @@ class Projector:
             info = ontology.get("productOntology") or {}
             payload["productObjects"] = info.get("objects") or {}
             payload["productKey"] = info.get("key")
+            payload["scopeOntologies"] = ontology.get("scopeOntologies", {})
         return payload
 
     def _parse_all(
         self,
+        prefixes: list[str],
         product_id: str | None = None,
         ontology: dict[str, Any] | None = None,
         foundation: dict[str, Any] | None = None,
@@ -361,17 +454,17 @@ class Projector:
         docs = []
         foundation_ontology = foundation or self.ontology
         product_ontology = ontology or foundation_ontology
-        for obj in self.lake.documents():
-            use = product_ontology if product_id and f"/products/{product_id}/" in obj.key else foundation_ontology
-            parsed = parse_document(
-                obj.key,
-                obj.body,
-                version_id=obj.version_id,
-                bucket=obj.bucket,
-                ontology=use,
-            )
-            if parsed:
-                docs.append(parsed)
+        for prefix in prefixes:
+            use = product_ontology if product_id and prefix == f"documentation/products/{product_id}/" else foundation_ontology
+            contract = json.dumps({"classes": use.get("classes"), "predicates": use.get("predicates")}, sort_keys=True, default=sorted)
+            for key in self.lake.list_keys(prefix):
+                if parse_key(key) is None:
+                    continue
+                obj = self.lake.get(key)
+                if obj:
+                    parsed = _parse_cached(key, obj.body, obj.version_id, obj.bucket, contract)
+                    if parsed:
+                        docs.append(parsed)
         return docs
 
     def _product_ids(self) -> list[str]:
@@ -408,18 +501,28 @@ class Projector:
         return {
             "factoryRelease": str(parsed.envelope.get("factoryRelease") or ""),
             "platformRevision": str(parsed.envelope.get("platformRevision") or ""),
+            "designSystem": str(parsed.envelope.get("designSystem") or ""),
             "clientId": str(parsed.envelope.get("clientId") or ""),
             "industryId": str(parsed.envelope.get("industryId") or ""),
         }
 
     def _next_generation(self, corpus: str, scope: str) -> int:
         current = self.lake.read_json(f"documentation/projections/{corpus}/{scope}/current.json")
-        if not current:
-            return 1
-        return int(current.get("generation") or 0) + 1
+        attempt = self.lake.read_json(f"documentation/projections/{corpus}/{scope}/attempt.json")
+        return max(int((current or {}).get("generation", 0)), int((attempt or {}).get("generation", 0))) + 1
 
     def current(self, corpus: str, scope: str) -> dict[str, Any] | None:
         return self.lake.read_json(f"documentation/projections/{corpus}/{scope}/current.json")
+
+
+@lru_cache(maxsize=16)
+def _contract(raw: str):
+    return json.loads(raw)
+
+
+@lru_cache(maxsize=2048)
+def _parse_cached(key: str, body: str, version: str, bucket: str, contract: str):
+    return parse_document(key, body, version_id=version, bucket=bucket, ontology=_contract(contract))
 
 
 def consume_queue_once(projector: Projector) -> int:
@@ -435,15 +538,18 @@ def consume_queue_once(projector: Projector) -> int:
         WaitTimeSeconds=10,
         VisibilityTimeout=60,
     )
-    handled = 0
-    for message in response.get("Messages") or []:
+    messages = response.get("Messages") or []
+    keys = set()
+    for message in messages:
         body = json.loads(message["Body"])
-        records = body.get("Records") or [body]
-        for record in records:
-            key = (((record.get("s3") or {}).get("object") or {}).get("key")) or record.get("key")
-            if not key or str(key).startswith("documentation/projections/"):
-                continue
-            projector.project_all()
-            handled += 1
+        for record in body.get("Records") or [body]:
+            key = ((record.get("s3") or {}).get("object") or {}).get("key")
+            if key:
+                keys.add(unquote_plus(key))
+            elif record.get("key"):
+                keys.add(record["key"])
+    with projector.lock:
+        projector.project_changes(keys)
+    for message in messages:
         client.delete_message(QueueUrl=projector.settings.queue_url, ReceiptHandle=message["ReceiptHandle"])
-    return handled
+    return len(keys)

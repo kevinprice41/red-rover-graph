@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 import time
 
@@ -36,15 +37,25 @@ def main(argv: list[str] | None = None) -> int:
         # Serve health while also draining the lake or queue.
         import threading
 
+        projector = Projector(settings)
+
         def loop() -> None:
-            projector = Projector(settings)
-            projector.project_all()
+            with projector.lock:
+                projector.project_all()
+            if not settings.uses_s3 and not settings.queue_url:
+                from redrover_graph.watch import watch_lake
+
+                watch_lake(projector)
+                return
             while True:
-                consume_queue_once(projector)
+                try:
+                    consume_queue_once(projector)
+                except Exception:
+                    logging.exception("Projection failed; queued messages will be retried")
                 time.sleep(2 if settings.queue_url else 30)
 
         threading.Thread(target=loop, daemon=True).start()
-        uvicorn.run(projector_app(settings), host=host, port=port, log_level="info")
+        uvicorn.run(projector_app(settings, projector), host=host, port=port, log_level="info")
         return 0
 
     if args.process == "runtime":
@@ -52,10 +63,16 @@ def main(argv: list[str] | None = None) -> int:
 
         def loop() -> None:
             runtime = SemanticRuntime(settings)
+            completed = {}
             while True:
                 runtime.observe_once()
                 for product in _products(settings):
-                    runtime.recompute(product)
+                    pointer = runtime.current_generation(product) or {}
+                    observations = sorted((row["subject"], row["predicate"], row["object"], row.get("evidence_ref", ""))
+                                          for row in runtime._latest_observations(product))
+                    inputs = (pointer.get("generation"), observations)
+                    if inputs != completed.get(product) and runtime.recompute(product).get("status") == "ready":
+                        completed[product] = inputs
                 time.sleep(settings.interval_seconds())
 
         threading.Thread(target=loop, daemon=True).start()

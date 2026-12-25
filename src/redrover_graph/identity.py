@@ -69,6 +69,7 @@ FOUNDATION_COLLECTIONS = {
     "contracts": "Capability",
 }
 PRODUCT_COLLECTIONS = {
+    "design-system": "DesignSystem",
     "clients": "Client",
     "industries": "Industry",
     "policies": "Policy",

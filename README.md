@@ -1,5 +1,7 @@
 # Red Rover graph
 
+[Understand scoped projection and generation replay](.docs/engine.md#incremental-publication).
+
 Semantic knowledge engine for a Red Rover environment. Documents on the lake are the authority. The projector writes the asserted graph. The semantic runtime writes findings. The gateway is the read path. The published generation is also the registry of components, agents, skills, and solutions.
 
 Start at [`.docs/README.md`](.docs/README.md). The drawings are in [`.docs/visuals/`](.docs/visuals/README.md).
