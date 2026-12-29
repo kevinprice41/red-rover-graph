@@ -347,7 +347,8 @@ class ClickHouseStore(MemoryStore):
                     }
                 )
             for row in self.client.query(
-                "SELECT assertion_id, product_id, generation, named_graph, subject, predicate, object, derivation, evidence, recorded_at FROM knowledge.assertions"
+                "SELECT assertion_id, product_id, generation, named_graph, subject, predicate, object, derivation, evidence, recorded_at "
+                "FROM knowledge.assertions"
             ).result_rows:
                 fresh.assertion_rows.append(
                     {
