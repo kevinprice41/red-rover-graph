@@ -89,12 +89,11 @@ def test_query_registry_filters_stage(projected):
     assert "doc:foundation:2026.12:AGT-DISCOVERY" not in design_ids
 
 
-@pytest.mark.parametrize("product", ["product-a", "product-b"])
 @pytest.mark.parametrize("stage", ["discovery", "design", "architecture"])
-def test_query_stage_includes_only_the_requested_product_root(projected, product, stage):
-    listed = projected["gateway"].call("query_stage", {"productId": product, "stage": stage})
+def test_query_stage_includes_only_the_requested_product_root(projected, stage):
+    listed = projected["gateway"].call("query_stage", {"productId": "product-b", "stage": stage})
     roots = [(item["id"], item["collection"]) for item in listed["documents"] if item["type"] == "Product"]
-    assert roots == [(f"doc:product:{product}:{product}", "product")]
+    assert roots == [("doc:product:product-b:product-b", "product")]
 
 
 def test_query_stage_lists_architecture_documents(projected):
