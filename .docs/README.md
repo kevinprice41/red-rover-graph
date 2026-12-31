@@ -1,35 +1,36 @@
-# Semantic knowledge engine
+# Graph documentation
 
-[Understand scoped projection and generation replay](engine.md#incremental-publication).
+Current-state documentation for this repository. Pages are taken from source, tests, the example corpus, deploy manifests, workflows, and scripts.
 
-The engine constructs, validates, reconciles, and serves the knowledge in the Red Rover document hub. Documents on the lake are the authority. The graph a reader walks is a projection of those documents. Derived conclusions sit beside the projection and cite it. The same projection is the registry of components, agents, skills, and solutions that harness agents query.
-
-The environment has an opinionated foundation and four dynamic views: world, product, design, and runtime.
-
-```mermaid
-flowchart LR
-  hub["Document hub"] --> projector["Projector"]
-  cluster["Cluster and audit evidence"] --> runtime["Semantic runtime"]
-  projector --> loom["ClickHouse · loom"]
-  runtime --> knowledge["ClickHouse · knowledge"]
-  loom --> runtime
-  loom --> gateway["Semantic gateway"]
-  knowledge --> gateway
-  readers["Workbenches and agents"] --> gateway
-```
-
-Read in this order:
-
-| Document | What it settles |
+| If you need to… | Open |
 | --- | --- |
-| [concept.md](concept.md) | The concept: opinionated foundation, dynamic views, and the semantic knowledge engine |
-| [architecture.md](architecture.md) | How that concept is hosted, which process owns which write, and what stays outside the engine |
-| [model.md](model.md) | Identity, the factory ontology, the views, and the derived vocabulary |
-| [ontology.md](ontology.md) | How the engine loads, merges, hydrates, and pins ontology objects |
-| [engine.md](engine.md) | The projector, the observers, validation, OWL-RL, reconciliation, and how a generation moves |
-| [data-plane.md](data-plane.md) | Databases, tables, users, hydration, backup, and rebuild from the lake |
-| [gateway.md](gateway.md) | The tools a workbench or an agent may call, and the checks on every call |
-| [registry.md](registry.md) | The knowledge registry of components, agents, skills, and solutions |
-| [deploy.md](deploy.md) | Image promotion, GitOps namespace `knowledge`, ClickHouse migrations, and the local cluster build |
+| Understand the current engine | [Implementation](implementation/README.md) |
+| See how the pieces fit | [Architecture](implementation/architecture.md) |
+| See every file in the tree | [Layout](implementation/layout.md) |
+| Look up a setting | [Config](implementation/config.md) |
+| See each process | [Processes](implementation/processes.md) |
+| Read the HTTP contract | [HTTP](implementation/http.md) |
+| See gateway tokens | [Auth](implementation/auth.md) |
+| See the document lake | [Lake](implementation/lake.md) |
+| See path grammar and hub ids | [Identity](implementation/identity.md) |
+| See document parse | [Documents](implementation/documents.md) |
+| See ontology load and merge | [Ontology](implementation/ontology.md) |
+| See projection and holds | [Projector](implementation/projector.md) |
+| See hydration and reconcile | [Runtime](implementation/runtime.md) |
+| Read the tool contract | [Gateway](implementation/gateway.md) |
+| See knowledge registry listing | [Registry](implementation/registry.md) |
+| See SDLC stage contracts | [Stages](implementation/stages.md) |
+| See memory and ClickHouse | [Store](implementation/store.md) |
+| Look up record shapes | [Data](implementation/data.md) |
+| See project, read, and promotion flows | [Flows](implementation/flows.md) |
+| Run the engine locally | [Local](implementation/local.md) |
+| Build, promote, or inspect cluster profiles | [Deploy](implementation/deploy.md) |
+| See metrics, OTLP, and audit | [Observability](implementation/observability.md) |
+| See what the tests cover | [Tests](implementation/tests.md) |
 
-The cluster that runs these processes is the tenant EKS cluster. GitOps namespace `knowledge` holds the projector, the semantic runtime, and the gateway. They share the ClickHouse installation in namespace `data`.
+## Layout
+
+```text
+.docs/
+  implementation/     current state of the repository
+```

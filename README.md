@@ -1,18 +1,22 @@
 # Red Rover graph
 
-[Understand scoped projection and generation replay](.docs/engine.md#incremental-publication).
-
 Semantic knowledge engine for a Red Rover environment. Documents on the lake are the authority. The projector writes the asserted graph. The semantic runtime writes findings. The gateway is the read path. The published generation is also the registry of components, agents, skills, and solutions.
 
-Start at [`.docs/README.md`](.docs/README.md). The drawings are in [`.docs/visuals/`](.docs/visuals/README.md).
+## Start here
 
-![Three views](.docs/visuals/three-views.svg)
+| If you need to… | Open |
+| --- | --- |
+| Understand the current engine | [.docs/implementation/README.md](.docs/implementation/README.md) |
+| Read the HTTP contract | [.docs/implementation/http.md](.docs/implementation/http.md) |
+| Run the engine locally | [.docs/implementation/local.md](.docs/implementation/local.md) |
+| Build and deploy on the local cluster | `./scripts/local-build.sh` |
+| Build, promote, or inspect cluster profiles | [.docs/implementation/deploy.md](.docs/implementation/deploy.md) |
 
 ## What lives here
 
 | Path | Contents |
 | --- | --- |
-| [`.docs/`](.docs/) | Migrated and expanded design |
+| [`.docs/`](.docs/) | Current-state implementation documentation |
 | [`src/redrover_graph/`](src/redrover_graph/) | Projector, runtime, and gateway |
 | [`examples/`](examples/) | Store-pickup corpus used by the tests, including the seeded factory ontology |
 | [`docker/`](docker/) | One `linux/arm64` image for all three processes |
@@ -47,4 +51,4 @@ To build the image and deploy it on the local k3d cluster:
 
 ## Deploy
 
-Push to `main` or run **promote** in GitHub Actions. The workflow publishes a `linux/arm64` image to the tenant platform ECR repository and opens a GitOps pull request. Flux applies namespace `knowledge`. See [`.docs/deploy.md`](.docs/deploy.md).
+Push to `main` or run **promote** in GitHub Actions. The workflow publishes a `linux/arm64` image to the tenant platform ECR repository and opens a GitOps pull request. Flux applies namespace `knowledge`. See [`.docs/implementation/deploy.md`](.docs/implementation/deploy.md).
