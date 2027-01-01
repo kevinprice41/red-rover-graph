@@ -49,15 +49,15 @@ There is no `.env.example`. Settings load from the environment and an optional `
 | `cli.py` | Argparse processes, projector and runtime daemon loops |
 | `config.py` | `Settings` and `load_settings()` |
 | `http.py` | FastAPI apps for projector, runtime, and gateway |
-| `auth.py` | Gateway bearer decode and product scope |
+| `auth.py` | Gateway JWKS verify, RBAC access load, product scope, and label match |
 | `lake.py` | Filesystem and S3 document lakes |
 | `identity.py` | Path grammar, hub ids, views, store keys |
-| `documents.py` | Markdown parse, tables, edges, parse findings |
+| `documents.py` | Markdown parse, tables, edges, labels, parse findings |
 | `ontology.py` | Foundation load, product/client/industry merge, ontology view |
 | `projector.py` | Projection, hold, publish, SQS consume |
 | `published.py` | Published NDJSON view and generation manifest lookup |
 | `runtime.py` | Hydration, SHACL, OWL-RL, reconcile, cluster and audit observe |
-| `gateway.py` | Read tools, SPARQL gate, registry tools |
+| `gateway.py` | Read tools, SPARQL gate, registry tools, label filters |
 | `registry.py` | Knowledge registry listing and scope |
 | `stages.py` | Discovery, design, architecture contracts |
 | `store.py` | Memory and ClickHouse stores |
@@ -77,6 +77,7 @@ There is no `.env.example`. Settings load from the environment and an optional `
 | `test_runtime.py` | Recompute validation, unauthenticated listener finding, hydration bound |
 | `test_gateway.py` | Read tools, SPARQL reject, registry, stage, impact, provenance |
 | `test_http.py` | Health on all three apps; REST after HTTP project |
+| `test_access.py` | JWKS unsigned token, group reads, nested deny, SPARQL and neighborhood filters, ontology grant, stored labels |
 
 ## Deploy, image, scripts, workflows
 

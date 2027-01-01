@@ -20,11 +20,17 @@ Record shapes written and read by the current processes.
     "contentHash": "sha256:..."
   },
   "children": [],
-  "acceptance": []
+  "acceptance": [],
+  "labels": [
+    "rr:product:product-b",
+    "rr:product:product-b:hub",
+    "rr:product:product-b:hub:requirements",
+    "rr:class:product"
+  ]
 }
 ```
 
-Scalar envelope fields are copied onto the record. Table sections become list fields. Product records also store `factoryRelease` and `platformRevision` when the class is `Product`.
+Scalar envelope fields are copied onto the record. Table sections become list fields. Product records also store `factoryRelease` and `platformRevision` when the class is `Product`. Projection writes resolved `labels`. A record with no stored labels receives hub defaults at gateway read time.
 
 Child rows stored beside records have `id`, `parent`, `table`, and `fields`. `records()` excludes them.
 

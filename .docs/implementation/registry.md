@@ -52,4 +52,4 @@ Product records come from `store.records(generation, product_id)` with prefix `d
 
 `get_registry_entry` requires `id` or `hubId`. A bare local id with a product becomes `doc:product:<productId>:<id>`. Lookup tries the store, then product, pinned factory, and pinned platform candidates, then any latest foundation id ending in `:<local>`. The record must be in query scope and must be a registry class. Edges are resolved registry predicates `enhances`, `employs`, `maySelect`, `permits`, `extends`, `uses`, `dependsOn`, `references`, `targets` that touch the hub. Foundation entries also collect matching edges from `store.edge_rows`, skipping other products.
 
-A foundation-only caller that names a product is rejected. Customer scope without a product id is rejected.
+A foundation-only caller that names a product is rejected with `AccessError`. Customer scope without a product id is rejected. `query_registry` omits entries the caller cannot query. `get_registry_entry` raises `AccessError` when the record is outside query scope or the caller cannot `read` it.

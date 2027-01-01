@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     hydration_max_triples: int = Field(default=200_000, alias="HYDRATION_MAX_TRIPLES")
     reconcile_interval: str = Field(default="1m", alias="RECONCILE_INTERVAL")
     issuer_url: str = Field(default="", alias="ISSUER_URL")
+    jwks_url: str = Field(default="", alias="JWKS_URL")
+    rbac_url: str = Field(default="http://rbac.foundations.svc:8080", alias="RBAC_URL")
     audience: str = Field(default="semantic-gateway", alias="TOKEN_AUDIENCE")
     require_auth: bool = Field(default=False, alias="REQUIRE_AUTH")
     runtime_url: str = Field(default="http://127.0.0.1:8081", alias="RUNTIME_URL")

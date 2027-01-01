@@ -170,6 +170,7 @@ class Projector:
         for doc in docs:
             findings.extend(doc.findings)
             record = doc.record(generation)
+            record["labels"] = list(doc.labels)
             record["namespace"] = doc.address.namespace
             record["children"] = doc.children
             if doc.address.class_name == "Product":

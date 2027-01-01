@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from redrover_graph.identity import ASSERTED_PREDICATES, Address, parse_key, view_for
+from redrover_graph.identity import ASSERTED_PREDICATES, Address, parse_key, registry_kind, view_for
 
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n?(.*)$", re.DOTALL)
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
@@ -78,6 +78,7 @@ class Document:
     content_hash: str
     version_id: str
     bucket: str
+    labels: list[str] = field(default_factory=list)
 
     @property
     def id(self) -> str:
@@ -104,6 +105,7 @@ class Document:
         }
         for name, rows in self.tables.items():
             record[name] = rows
+        record["labels"] = list(self.labels)
         return record
 
 
@@ -176,6 +178,7 @@ def parse_document(
     sections, tables = split_body(body)
     children = child_records(address, tables)
     edges = extract_edges(address, envelope, sections, body, findings, ontology)
+    labels = resolve_labels(address, envelope)
     return Document(
         address=address,
         envelope=envelope,
@@ -189,6 +192,7 @@ def parse_document(
         content_hash=content_hash(raw),
         version_id=version_id,
         bucket=bucket,
+        labels=labels,
     )
 
 
@@ -262,7 +266,7 @@ def extract_edges(
     section_edges: dict[tuple[str, str], Edge] = {}
 
     for key, value in envelope.items():
-        if key in {"id", "type", "name", "status", "schemaVersion"}:
+        if key in {"id", "type", "name", "status", "schemaVersion", "labels"}:
             continue
         if not isinstance(value, list):
             continue
@@ -349,6 +353,132 @@ def link_targets(text: str) -> list[str]:
             if token:
                 targets.append(token.split()[0])
     return [item for item in targets if item]
+
+
+def default_labels(address: Address) -> list[str]:
+    collection = address.collection
+    labels: list[str]
+    if address.corpus == "foundation":
+        labels = [
+            "rr:foundation",
+            "rr:foundation:hub",
+            f"rr:foundation:hub:{collection}",
+            "rr:class:internal",
+        ]
+        kind = registry_kind(address.class_name) if collection.startswith("registry/") else None
+        if kind:
+            labels.append(f"rr:foundation:registry:{kind}")
+        return labels
+    product_id = address.scope
+    labels = [
+        f"rr:product:{product_id}",
+        f"rr:product:{product_id}:hub",
+        f"rr:product:{product_id}:hub:{collection}",
+        "rr:class:product",
+    ]
+    kind = registry_kind(address.class_name) if collection.startswith("registry/") else None
+    if kind:
+        labels.append(f"rr:product:{product_id}:registry:{kind}")
+    return labels
+
+
+def frontmatter_labels(envelope: dict[str, Any]) -> list[str]:
+    raw = envelope.get("labels") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    return [str(item) for item in raw if str(item)]
+
+
+def resolve_labels(address: Address, envelope: dict[str, Any] | None = None) -> list[str]:
+    labels: list[str] = []
+    for item in [*default_labels(address), *frontmatter_labels(envelope or {})]:
+        if item not in labels:
+            labels.append(item)
+    return labels
+
+
+def labels_for_hub(hub: str, record: dict[str, Any] | None = None) -> list[str]:
+    record = record or {}
+    stored = record.get("labels")
+    if isinstance(stored, list) and stored:
+        return [str(item) for item in stored]
+    key = str((record.get("anchor") or {}).get("key") or "")
+    address = parse_key(key) if key else None
+    if address is not None:
+        return resolve_labels(address, {"labels": stored or []})
+    return default_labels_from_hub(hub, record)
+
+
+def default_labels_from_hub(hub: str, record: dict[str, Any] | None = None) -> list[str]:
+    record = record or {}
+    parts = hub.split(":")
+    if len(parts) < 4 or parts[0] != "doc" or parts[1] not in {"foundation", "product"}:
+        return []
+    corpus, scope = parts[1], parts[2]
+    collection = _collection_from_record(hub, record)
+    class_name = str(record.get("type") or "")
+    address = Address(
+        corpus=corpus,
+        scope=scope,
+        collection=collection or "document",
+        local_id=parts[-1],
+        class_name=class_name,
+        key="",
+        namespace="",
+    )
+    return resolve_labels(address, {"labels": record.get("labels") or []})
+
+
+def ensure_record_labels(record: dict[str, Any]) -> dict[str, Any]:
+    labels = labels_for_hub(str(record.get("id") or ""), record)
+    if labels:
+        record["labels"] = labels
+    return record
+
+
+def _collection_from_record(hub: str, record: dict[str, Any]) -> str:
+    key = str((record.get("anchor") or {}).get("key") or "")
+    parts = key.split("/")
+    if "registry" in parts:
+        index = parts.index("registry")
+        if index + 1 < len(parts):
+            return f"registry/{parts[index + 1]}"
+    if len(parts) >= 2 and parts[-1].endswith(".md"):
+        return parts[-2]
+    local = hub.split(":")[-1]
+    prefixes = {
+        "CLI-": "clients",
+        "IND-": "industries",
+        "WLD-": "policies",
+        "RUN-": "discovery",
+        "SRC-": "evidence",
+        "REQ-": "requirements",
+        "FLOW-": "product-design",
+        "CMP-": "components",
+        "SPEC-": "specifications",
+        "OP-": "domain",
+        "SVC-": "services",
+        "SYM-": "implementations",
+        "SIG-": "observations",
+        "TEST-": "verifications",
+        "IF-": "interfaces",
+        "PRIM-": "design-system",
+        "STACK-": "stack",
+        "PLAT-": "contracts",
+        "AGT-": "registry/agents",
+        "SKL-": "registry/skills",
+        "TOL-": "registry/tools",
+        "WFL-": "registry/workflows",
+        "SCR-": "registry/scripts",
+    }
+    if local.startswith("ADR-"):
+        return "decisions" if hub.startswith("doc:foundation:") else "architecture"
+    for prefix, collection in prefixes.items():
+        if local.startswith(prefix):
+            return collection
+    return ""
 
 
 def token_from_href(href: str) -> str | None:

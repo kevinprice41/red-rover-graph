@@ -45,7 +45,7 @@ HTTP `POST /project?productId=` synthesizes the single key `documentation/produc
 
 `_publish` lists foreign markdown keys under the corpus prefix and records `path.foreign`.
 
-For each document it writes a record, structural `partOf` edges (product documents to the product hub, children to the parent), resolved asserted edges, and Implementation `code_index` rows.
+For each document it writes a record, including `labels` copied from the parsed document, structural `partOf` edges (product documents to the product hub, children to the parent), resolved asserted edges, and Implementation `code_index` rows. Published `records.ndjson` includes those labels.
 
 Implementation digest check runs when `sourceSha256` is set, is not `pending` or `local`, and `lake_root` is truthy. The default `LAKE_ROOT` is `examples`, so the check runs on a normal process. It reads `LAKE_ROOT / path` from the local filesystem and compares content hashes. A mismatch records hold finding `code.digest`. The check does not read the S3 lake.
 

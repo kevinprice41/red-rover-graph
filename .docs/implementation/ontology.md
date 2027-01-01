@@ -45,7 +45,7 @@ Merged product classes inherit the parent spec, then overlay the product spec, a
 
 ## Ontology view
 
-`get_ontology` returns `ontology_view`: classes, predicates, concepts, product shapes, foundation name lists, pins, client and industry ids, `writable: [concepts, classes, predicates, shapes]`, `immutable: [foundation]`.
+`get_ontology` requires `query` or `read` on `rr:class:product` or on `rr:foundation`. It then returns `ontology_view`: classes, predicates, concepts, product shapes, foundation name lists, pins, client and industry ids, `writable: [concepts, classes, predicates, shapes]`, `immutable: [foundation]`.
 
 When a generation is requested, runtime `ontology_for` prefers `documentation/projections/product/<id>/<generation>/ontology.json` and otherwise merges from the lake.
 

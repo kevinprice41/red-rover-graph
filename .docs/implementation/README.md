@@ -15,7 +15,7 @@ Cluster GitOps lives in `red-rover-gitops`. Document buckets, the change queue, 
 | [config.md](config.md) | Every setting, default, and whether the run path reads it |
 | [processes.md](processes.md) | CLI, daemon loops, health, and readiness |
 | [http.md](http.md) | Every HTTP route, status code, and auth requirement |
-| [auth.md](auth.md) | Gateway bearer tokens, product scope, and current verification |
+| [auth.md](auth.md) | Gateway bearer tokens, JWKS, RBAC access, product scope, and label checks |
 | [lake.md](lake.md) | Filesystem and S3 lakes, keys, versions, and snapshots |
 | [identity.md](identity.md) | Path grammar, hub ids, views, and store keys |
 | [documents.md](documents.md) | Frontmatter, tables, edges, and parse findings |
@@ -41,7 +41,7 @@ Cluster GitOps lives in `red-rover-gitops`. Document buckets, the change queue, 
 | `examples/` | Seed lake used by tests and the default `LAKE_ROOT`. Factory `2026.12`, platform `env-184`, products `product-a` and `product-b` |
 | `deploy/local/` | Local Kubernetes profile: three processes in namespace `foundations`, NodePorts `30081`–`30083` |
 | `docker/Dockerfile` | `python:3.12-slim-bookworm` image. Example corpus copied to `/app/examples` |
-| `tests/` | Pytest suite. Current run: 39 passed |
+| `tests/` | Pytest suite. Current run: 48 passed |
 | `.github/workflows/` | CI, release image publish, and GitOps promotion |
 | `scripts/` | Local image build and GitOps pin script |
 
@@ -83,7 +83,7 @@ Gateway SPARQL hydrates RDF inside the gateway process through an in-process `Se
 | Derived graph | Memory, or ClickHouse `knowledge.assertions`, `knowledge.observations`, `knowledge.findings`, `knowledge.validations` |
 | Ontology | Lake files under `documentation/foundation/<release>/ontology/` plus product, client, and industry extensions |
 | Search | Lexical substring match on chunk text and hub id. `EMBEDDING_MODEL` is recorded on the projection manifest |
-| Auth | Gateway only. Local mode caller `local` with products `*`. Cluster sets `REQUIRE_AUTH=true` and `ISSUER_URL` |
+| Auth | Gateway only. Local mode caller `local` with products `*` and grant `rr`. Cluster gateway sets `REQUIRE_AUTH=true`, `ISSUER_URL`, `JWKS_URL`, and `RBAC_URL`. Projector and runtime stay unauthenticated |
 
 ClickHouse schema is migrated outside this repository by GitOps Job `clickhouse-migrate`. Graph processes require those tables and do not create them.
 
@@ -91,8 +91,8 @@ ClickHouse schema is migrated outside this repository by GitOps Job `clickhouse-
 
 Current working tree:
 
-- `ruff check src tests scripts` fails with three `E501` lines over 160 characters: `src/redrover_graph/stages.py:26`, `src/redrover_graph/stages.py:55`, `src/redrover_graph/store.py:350`
-- `pytest -q` passes 39 tests
+- `ruff check src tests scripts` passes
+- `pytest -q` passes 48 tests
 - CI also builds the `linux/arm64` image
 - Release publishes to ECR on `v*` tags
 - Promote opens a GitOps pull request that pins three `image:` lines in `platform/instances/knowledge.yaml`
@@ -105,7 +105,7 @@ Current working tree:
 - `policy.ttl` is loaded with the ontology and is not passed to SHACL or reconcile.
 - `HYDRATION_BOUND` is declared and never incremented.
 - `CLIENT_ID` is declared and unused.
-- Projector, runtime, and one-shot CLI commands do not authenticate. Runtime HTTP `/sparql` does not apply the gateway SPARQL write-keyword gate.
+- Projector, runtime, and one-shot CLI commands do not authenticate. Runtime HTTP `/sparql` does not apply the gateway SPARQL write-keyword gate or label filter.
 - Local projector uses S3 buckets and has no `QUEUE_URL`, so it sleeps 30 seconds between empty queue polls.
 - Local runtime sets `OBSERVE_CLUSTER=false`.
 - Image copies `examples/` and the default lake root is `examples`, so a container without bucket env projects the seed corpus.

@@ -18,8 +18,10 @@
 | `clickhouse_password` | `CLICKHOUSE_PASSWORD` | empty | ClickHouse client |
 | `hydration_max_triples` | `HYDRATION_MAX_TRIPLES` | `200000` | Runtime hydrate bound |
 | `reconcile_interval` | `RECONCILE_INTERVAL` | `1m` | Runtime daemon sleep |
-| `issuer_url` | `ISSUER_URL` | empty | Gateway JWT verify and issuer claim check |
-| `audience` | `TOKEN_AUDIENCE` | `semantic-gateway` | JWT audience when issuer is set |
+| `issuer_url` | `ISSUER_URL` | empty | Gateway JWT issuer. Required when `REQUIRE_AUTH=true` |
+| `jwks_url` | `JWKS_URL` | empty | Gateway JWKS. Empty uses `{ISSUER_URL}/protocol/openid-connect/certs` |
+| `rbac_url` | `RBAC_URL` | `http://rbac.foundations.svc:8080` | Gateway RBAC access load |
+| `audience` | `TOKEN_AUDIENCE` | `semantic-gateway` | JWT audience when verifying |
 | `require_auth` | `REQUIRE_AUTH` | `false` | Gateway authenticate |
 | `runtime_url` | `RUNTIME_URL` | `http://127.0.0.1:8081` | Declared. Gateway uses in-process runtime |
 | `embedding_model` | `EMBEDDING_MODEL` | `lexical-v1` | Projection manifest and input digest |
@@ -59,15 +61,15 @@ All three set `ENVIRONMENT_ID=local`, `CLIENT_ID=local`, OTLP endpoint `http://c
 
 ## Cluster profile
 
-GitOps `platform/instances/knowledge.yaml` sets `STORE_BACKEND=clickhouse` and `REQUIRE_AUTH=true` on all three processes. Remaining lake, queue, issuer, embedding, environment, and client values come from ConfigMap `knowledge-storage`. ClickHouse passwords come from Secret `clickhouse-users`.
+GitOps `platform/instances/knowledge.yaml` sets `STORE_BACKEND=clickhouse` on all three processes. Gateway sets `REQUIRE_AUTH=true`. Projector and runtime set `REQUIRE_AUTH=false`. Remaining lake, queue, issuer, JWKS, RBAC, embedding, environment, and client values come from ConfigMap `knowledge-storage`. ClickHouse passwords come from Secret `clickhouse-users`.
 
 | Process | ClickHouse user | Extra env |
 | --- | --- | --- |
-| projector | `loom_writer` | none |
-| semantic-runtime | `knowledge_writer` | `SCRATCH_DIR=/var/lib/oxigraph`, `HYDRATION_MAX_TRIPLES=200000`, `RECONCILE_INTERVAL=1m`, `OBSERVE_CLUSTER=true` |
-| semantic-gateway | `knowledge_reader` | `RUNTIME_URL=http://semantic-runtime.foundations.svc:8080` |
+| projector | `loom_writer` | `REQUIRE_AUTH=false`, `ISSUER_URL` from ConfigMap |
+| semantic-runtime | `knowledge_writer` | `REQUIRE_AUTH=false`, `ISSUER_URL` from ConfigMap, `SCRATCH_DIR=/var/lib/oxigraph`, `HYDRATION_MAX_TRIPLES=200000`, `RECONCILE_INTERVAL=1m`, `OBSERVE_CLUSTER=true` |
+| semantic-gateway | `knowledge_reader` | `REQUIRE_AUTH=true`, `ISSUER_URL`, `JWKS_URL`, `RBAC_URL` from ConfigMap, `RUNTIME_URL=http://semantic-runtime.foundations.svc:8080` |
 
-`acme-primary` ConfigMap values currently include `REPLACE_WITH_FOUNDATION_DOCS_BUCKET`, `REPLACE_WITH_PRODUCT_DOCS_BUCKET`, queue URL with `REPLACE_ACCOUNT`, issuer `https://auth.REPLACE_WITH_ENVIRONMENT_DOMAIN/realms/red-rover`, `embeddingModel: pin-at-release`, `environmentId: acme-primary`, `clientId: acme`.
+`acme-primary` ConfigMap values currently include `REPLACE_WITH_FOUNDATION_DOCS_BUCKET`, `REPLACE_WITH_PRODUCT_DOCS_BUCKET`, queue URL with `REPLACE_ACCOUNT`, issuer `https://auth.primary.acme.platform.example/realms/red-rover`, JWKS `http://keycloak.identity.svc:8080/realms/red-rover/protocol/openid-connect/certs`, RBAC `http://rbac.foundations.svc:8080`, `embeddingModel: pin-at-release`, `environmentId: acme-primary`, `clientId: acme`.
 
 ## ClickHouse user gate
 
