@@ -72,12 +72,12 @@ Runtime SPARQL returns `{"error":"missing"}` or `{"error":"hydration.bound"}` as
 
 Every tool applies caller access. Tool behavior is documented in [gateway.md](gateway.md).
 
-## Local NodePorts
+## Local host ports
 
-| Service | NodePort |
+| Service | Host port |
 | --- | --- |
-| `semantic-gateway` | 30081 |
-| `projector` | 30082 |
-| `semantic-runtime` | 30083 |
+| `semantic-gateway-host` | 8081 |
+| `projector-host` | 8082 |
+| `semantic-runtime-host` | 8083 |
 
 Cluster Services are ClusterIP on port 8080.

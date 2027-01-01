@@ -53,7 +53,7 @@ A source process with no env uses the filesystem lake at `examples`, memory stor
 
 | Process | Distinct env |
 | --- | --- |
-| projector | `STORE_BACKEND=clickhouse`, S3 buckets `red-rover-local-foundation` and `red-rover-local-products`, `PROJECTIONS_PREFIX`, ClickHouse user `loom_writer`, `REQUIRE_AUTH=false`, MinIO at `http://host.k3d.internal:9000` |
+| projector | `STORE_BACKEND=clickhouse`, S3 buckets `red-rover-local-foundation` and `red-rover-local-products`, `PROJECTIONS_PREFIX`, ClickHouse user `loom_writer`, `REQUIRE_AUTH=false`, MinIO at `http://host.rancher-desktop.internal:9000` |
 | semantic-runtime | Same lake and ClickHouse host, user `knowledge_writer`, `OBSERVE_CLUSTER=false`, `SCRATCH_DIR=/tmp/oxigraph`, `HYDRATION_MAX_TRIPLES=200000`, `RECONCILE_INTERVAL=1m` |
 | semantic-gateway | Same lake and ClickHouse host, user `knowledge_reader`, `RUNTIME_URL=http://semantic-runtime.foundations.svc:8080` |
 

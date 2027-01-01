@@ -43,7 +43,7 @@ python -m venv .venv
 LAKE_ROOT=examples .venv/bin/python -m redrover_graph project
 ```
 
-To build the image and deploy it on the local k3d cluster:
+To build the image and deploy it on the local Rancher Desktop cluster:
 
 ```sh
 ./scripts/local-build.sh

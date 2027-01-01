@@ -85,8 +85,8 @@ There is no `.env.example`. Settings load from the environment and an optional `
 | --- | --- |
 | `docker/Dockerfile` | Python 3.12 slim, install package, copy `examples/`, user 65534, default command `gateway` |
 | `deploy/local/kustomization.yaml` | Namespace `foundations`, resource `workloads.yaml` |
-| `deploy/local/workloads.yaml` | Three ServiceAccounts, three Deployments, three NodePort Services, PodMonitor |
-| `scripts/local-build.sh` | Build `red-rover/graph:local`, import into k3d, apply local kustomize, restart three Deployments |
+| `deploy/local/workloads.yaml` | Three ServiceAccounts, three Deployments, ClusterIP Services, host LoadBalancer Services, PodMonitor |
+| `scripts/local-build.sh` | Build `red-rover/graph:local`, apply local kustomize, restart three Deployments |
 | `scripts/promote-gitops.py` | Clone GitOps, pin three `image:` lines in `platform/instances/knowledge.yaml`, open a PR |
 | `.github/workflows/ci.yaml` | Lint, pytest, linux/arm64 image build |
 | `.github/workflows/release.yaml` | Test, assume AWS role, push `graph-<tag>` and `graph-<sha>` |

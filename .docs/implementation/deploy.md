@@ -17,7 +17,7 @@ CI and release build `linux/arm64`.
 
 ## Local profile
 
-`deploy/local` applies namespace `foundations` with three ServiceAccounts, three Deployments, three NodePort Services, and PodMonitor `knowledge`. Details are in [local.md](local.md).
+`deploy/local` applies namespace `foundations` with three ServiceAccounts, three Deployments, ClusterIP Services, host LoadBalancer Services, and PodMonitor `knowledge`. Details are in [local.md](local.md).
 
 ## Cluster contract
 

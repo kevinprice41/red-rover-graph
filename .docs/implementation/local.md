@@ -42,7 +42,7 @@ Seed scopes: factory `2026.12`, platform `env-184`, products `product-a` and `pr
 
 ## Local Kubernetes
 
-`scripts/local-build.sh` expects Docker, a k3d cluster named `red-rover` (override `CLUSTER_NAME`), and kubectl context for that cluster. It builds `red-rover/graph:local` (override `IMAGE`), imports the image into the k3d server container, applies `deploy/local`, and restarts projector, semantic-runtime, and semantic-gateway.
+`scripts/local-build.sh` expects Docker and a running Rancher Desktop Kubernetes cluster. It builds `red-rover/graph:local` (override `IMAGE`), applies `deploy/local`, and restarts projector, semantic-runtime, and semantic-gateway.
 
 Local profile facts:
 
@@ -51,13 +51,13 @@ Local profile facts:
 | Namespace | `foundations` |
 | Image | `red-rover/graph:local`, pull IfNotPresent |
 | Store | ClickHouse `clickhouse-data.data.svc.cluster.local` |
-| Lake | S3 buckets `red-rover-local-foundation` and `red-rover-local-products` at `http://host.k3d.internal:9000` |
+| Lake | S3 buckets `red-rover-local-foundation` and `red-rover-local-products` at `http://host.rancher-desktop.internal:9000` |
 | Client and environment | `CLIENT_ID=acme`, `ENVIRONMENT_ID=acme-primary` |
 | Auth | `REQUIRE_AUTH=false` in the manifest. `red-rover-local/scripts/up.sh` later sets gateway `REQUIRE_AUTH=true` |
 | Observe | `OBSERVE_CLUSTER=false` |
-| Gateway NodePort | 30081 |
-| Projector NodePort | 30082 |
-| Runtime NodePort | 30083 |
+| Gateway host port | 8081 |
+| Projector host port | 8082 |
+| Runtime host port | 8083 |
 | Queue | unset. Projector sleeps 30 seconds between empty polls |
 | Scratch | `/tmp/oxigraph` |
 | User | 65534, read-only root, drop ALL |

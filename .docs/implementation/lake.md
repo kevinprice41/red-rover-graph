@@ -36,7 +36,7 @@ If only one bucket env is set, the other falls back to that name.
 
 `put` sets `ContentType` to `application/json` for `.json` keys and `text/plain` otherwise. It returns the S3 version id or `null`.
 
-`s3_client` uses `AWS_ENDPOINT_URL` or `S3_ENDPOINT_URL`. When either is set, addressing is path-style. Local Kubernetes points this at MinIO `http://host.k3d.internal:9000`.
+`s3_client` uses `AWS_ENDPOINT_URL` or `S3_ENDPOINT_URL`. When either is set, addressing is path-style. Local Kubernetes points this at MinIO `http://host.rancher-desktop.internal:9000`.
 
 ## Watch inventory
 

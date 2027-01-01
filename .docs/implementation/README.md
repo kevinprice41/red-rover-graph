@@ -39,7 +39,7 @@ Cluster GitOps lives in `red-rover-gitops`. Document buckets, the change queue, 
 | --- | --- |
 | `src/redrover_graph/` | Projector, runtime, gateway, lake, store, ontology, identity, and HTTP |
 | `examples/` | Seed lake used by tests and the default `LAKE_ROOT`. Factory `2026.12`, platform `env-184`, products `product-a` and `product-b` |
-| `deploy/local/` | Local Kubernetes profile: three processes in namespace `foundations`, NodePorts `30081`–`30083` |
+| `deploy/local/` | Local Kubernetes profile: three processes in namespace `foundations`, host ports `8081`–`8083` |
 | `docker/Dockerfile` | `python:3.12-slim-bookworm` image. Example corpus copied to `/app/examples` |
 | `tests/` | Pytest suite. Current run: 54 passed |
 | `.github/workflows/` | CI, release image publish, and GitOps promotion |

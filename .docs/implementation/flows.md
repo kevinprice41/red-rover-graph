@@ -100,9 +100,9 @@ A missing or invalid token returns 401. A product-scope or label miss returns 40
 
 ## Local cluster deploy
 
-`scripts/local-build.sh` builds `red-rover/graph:local`, imports it into `k3d-<CLUSTER_NAME>-server-0`, applies `deploy/local`, restarts the three Deployments, and waits up to 180 seconds each.
+`scripts/local-build.sh` builds `red-rover/graph:local`, applies `deploy/local`, restarts the three Deployments, and waits up to 180 seconds each.
 
-Local processes use ClickHouse and MinIO. Auth is off (`REQUIRE_AUTH=false`). NodePorts expose gateway 30081, projector 30082, runtime 30083. Projector and runtime stay unauthenticated in local and cluster profiles.
+Local processes use ClickHouse and MinIO. Auth is off (`REQUIRE_AUTH=false`). Host LoadBalancer Services expose gateway 8081, projector 8082, runtime 8083. Projector and runtime stay unauthenticated in local and cluster profiles.
 
 ## Image promotion
 
