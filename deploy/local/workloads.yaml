@@ -5,25 +5,25 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: projector
-  namespace: knowledge
+  namespace: foundations
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: semantic-runtime
-  namespace: knowledge
+  namespace: foundations
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: semantic-gateway
-  namespace: knowledge
+  namespace: foundations
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: projector
-  namespace: knowledge
+  namespace: foundations
 spec:
   replicas: 1
   selector:
@@ -113,7 +113,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: projector
-  namespace: knowledge
+  namespace: foundations
 spec:
   type: NodePort
   selector:
@@ -128,7 +128,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: semantic-runtime
-  namespace: knowledge
+  namespace: foundations
 spec:
   replicas: 1
   selector:
@@ -223,7 +223,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: semantic-runtime
-  namespace: knowledge
+  namespace: foundations
 spec:
   type: NodePort
   selector:
@@ -238,7 +238,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: semantic-gateway
-  namespace: knowledge
+  namespace: foundations
 spec:
   replicas: 1
   selector:
@@ -287,7 +287,7 @@ spec:
                   name: clickhouse-users
                   key: knowledge_reader
             - name: RUNTIME_URL
-              value: http://semantic-runtime.knowledge.svc:8080
+              value: http://semantic-runtime.foundations.svc:8080
             - name: ENVIRONMENT_ID
               value: local
             - name: CLIENT_ID
@@ -328,7 +328,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: semantic-gateway
-  namespace: knowledge
+  namespace: foundations
 spec:
   type: NodePort
   selector:
@@ -343,7 +343,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
   name: knowledge
-  namespace: knowledge
+  namespace: foundations
   labels:
     red-rover.io/metrics: "true"
 spec:

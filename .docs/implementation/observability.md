@@ -14,7 +14,7 @@ Each process serves `/healthz`, `/readyz`, and `/metrics`. Readiness is `store.p
 
 Health handlers increment the request counter. Ready sets the gauge. `HYDRATION_BOUND` is declared and never incremented. Runtime recompute returns `hydration.bound` without touching that counter.
 
-Local and cluster profiles mount PodMonitor `knowledge` in namespace `knowledge`, selecting `app.kubernetes.io/part-of: knowledge`, port `http`, path `/metrics`.
+Local and cluster profiles mount PodMonitor `knowledge` in namespace `foundations`, selecting `app.kubernetes.io/part-of: knowledge`, port `http`, path `/metrics`.
 
 ## OTLP
 

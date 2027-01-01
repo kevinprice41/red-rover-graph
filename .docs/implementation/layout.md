@@ -83,7 +83,7 @@ There is no `.env.example`. Settings load from the environment and an optional `
 | Path | Role |
 | --- | --- |
 | `docker/Dockerfile` | Python 3.12 slim, install package, copy `examples/`, user 65534, default command `gateway` |
-| `deploy/local/kustomization.yaml` | Namespace `knowledge`, resource `workloads.yaml` |
+| `deploy/local/kustomization.yaml` | Namespace `foundations`, resource `workloads.yaml` |
 | `deploy/local/workloads.yaml` | Three ServiceAccounts, three Deployments, three NodePort Services, PodMonitor |
 | `scripts/local-build.sh` | Build `red-rover/graph:local`, import into k3d, apply local kustomize, restart three Deployments |
 | `scripts/promote-gitops.py` | Clone GitOps, pin three `image:` lines in `platform/instances/knowledge.yaml`, open a PR |

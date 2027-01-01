@@ -48,7 +48,7 @@ Local profile facts:
 
 | Item | Value |
 | --- | --- |
-| Namespace | `knowledge` |
+| Namespace | `foundations` |
 | Image | `red-rover/graph:local`, pull IfNotPresent |
 | Store | ClickHouse `clickhouse-data.data.svc.cluster.local` |
 | Lake | S3 buckets `red-rover-local-foundation` and `red-rover-local-products` at `http://host.k3d.internal:9000` |

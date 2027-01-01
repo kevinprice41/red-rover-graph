@@ -95,14 +95,14 @@ Product manifests record `upstream.foundation` and `upstream.platform` from the 
 
 Every tool call authenticates, optionally authorizes a product, resolves the published generation, and dispatches a method named after the tool. Unknown tools raise `PermissionError`. Auth failures raise `AuthError`. Missing records raise `KeyError`. Bad arguments raise `ValueError`.
 
-The cluster service is `semantic-gateway.knowledge.svc:8080`. There is no public ingress in this repository or in the GitOps knowledge instance.
+The cluster service is `semantic-gateway.foundations.svc:8080`. There is no public ingress in this repository or in the GitOps knowledge instance.
 
 ## Ownership
 
 | Repository | Owns |
 | --- | --- |
 | `red-rover-graph` | Engine source, tests, example corpus, image, local Kubernetes profile |
-| `red-rover-gitops` | Namespace `knowledge`, Deployments, NetworkPolicy, ClickHouse, Job `clickhouse-migrate` |
+| `red-rover-gitops` | Namespace `foundations`, Deployments, NetworkPolicy, ClickHouse, Job `clickhouse-migrate` |
 | `red-rover-platform` | Document buckets, change queue, Pod Identity, ECR, cluster |
 
 ## Process isolation

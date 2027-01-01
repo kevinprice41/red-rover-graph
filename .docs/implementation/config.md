@@ -53,7 +53,7 @@ A source process with no env uses the filesystem lake at `examples`, memory stor
 | --- | --- |
 | projector | `STORE_BACKEND=clickhouse`, S3 buckets `red-rover-local-foundation` and `red-rover-local-products`, `PROJECTIONS_PREFIX`, ClickHouse user `loom_writer`, `REQUIRE_AUTH=false`, MinIO at `http://host.k3d.internal:9000` |
 | semantic-runtime | Same lake and ClickHouse host, user `knowledge_writer`, `OBSERVE_CLUSTER=false`, `SCRATCH_DIR=/tmp/oxigraph`, `HYDRATION_MAX_TRIPLES=200000`, `RECONCILE_INTERVAL=1m` |
-| semantic-gateway | Same lake and ClickHouse host, user `knowledge_reader`, `RUNTIME_URL=http://semantic-runtime.knowledge.svc:8080` |
+| semantic-gateway | Same lake and ClickHouse host, user `knowledge_reader`, `RUNTIME_URL=http://semantic-runtime.foundations.svc:8080` |
 
 All three set `ENVIRONMENT_ID=local`, `CLIENT_ID=local`, OTLP endpoint `http://collector-gateway.observability.svc:4317`, and local AWS keys. Local projector does not set `QUEUE_URL`.
 
@@ -65,7 +65,7 @@ GitOps `platform/instances/knowledge.yaml` sets `STORE_BACKEND=clickhouse` and `
 | --- | --- | --- |
 | projector | `loom_writer` | none |
 | semantic-runtime | `knowledge_writer` | `SCRATCH_DIR=/var/lib/oxigraph`, `HYDRATION_MAX_TRIPLES=200000`, `RECONCILE_INTERVAL=1m`, `OBSERVE_CLUSTER=true` |
-| semantic-gateway | `knowledge_reader` | `RUNTIME_URL=http://semantic-runtime.knowledge.svc:8080` |
+| semantic-gateway | `knowledge_reader` | `RUNTIME_URL=http://semantic-runtime.foundations.svc:8080` |
 
 `acme-primary` ConfigMap values currently include `REPLACE_WITH_FOUNDATION_DOCS_BUCKET`, `REPLACE_WITH_PRODUCT_DOCS_BUCKET`, queue URL with `REPLACE_ACCOUNT`, issuer `https://auth.REPLACE_WITH_ENVIRONMENT_DOMAIN/realms/red-rover`, `embeddingModel: pin-at-release`, `environmentId: acme-primary`, `clientId: acme`.
 
