@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from redrover_graph.identity import parse_key
+
 STAGES: dict[str, dict[str, Any]] = {
     "discovery": {
         "id": "discovery",
@@ -99,6 +101,9 @@ def collections_for(stage: str, *, write: bool = False) -> set[str]:
 def record_collection(record: dict[str, Any]) -> str:
     anchor = record.get("anchor") or {}
     key = str(anchor.get("key") or "")
+    address = parse_key(key) if key else None
+    if address is not None:
+        return address.collection
     parts = key.split("/")
     if "registry" in parts:
         index = parts.index("registry")

@@ -54,7 +54,7 @@ Default foundation labels:
 - `rr:class:internal`
 - `rr:foundation:registry:<kind>` when the collection is a registry kind
 
-`labels_for_hub` prefers a non-empty stored `labels` list. Otherwise it parses the record anchor key, then falls back to hub-id defaults. `ensure_record_labels` writes that list onto the record at read time when labels can be derived.
+`labels_for_hub` prefers a non-empty stored `labels` list. Otherwise it parses the record anchor key, then falls back to hub-id defaults. The hub-id fallback asks `parse_key` for the collection when the anchor key is recognized, including `product` for `product.md`. `ensure_record_labels` writes that list onto the record at read time when labels can be derived.
 
 ## Record shape
 

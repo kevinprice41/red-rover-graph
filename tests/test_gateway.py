@@ -2,6 +2,7 @@ import pytest
 
 from redrover_graph.auth import AuthError
 from redrover_graph.gateway import Gateway
+from redrover_graph.stages import record_collection
 
 
 def test_get_document_and_neighborhood(projected):
@@ -87,6 +88,36 @@ def test_query_registry_filters_stage(projected):
     design_ids = {entry["id"] for entry in design["entries"]}
     assert "doc:foundation:2026.12:AGT-DESIGN" in design_ids
     assert "doc:foundation:2026.12:AGT-DISCOVERY" not in design_ids
+
+
+def test_record_collection_uses_parsed_product_root(projected):
+    store = projected["store"]
+    generation = projected["gateway"].call("query_stage", {"productId": "product-b", "stage": "discovery"})["generation"]
+    root = store.record("doc:product:product-b:product-b", generation)
+    requirement = store.record("doc:product:product-b:REQ-02", generation)
+    component = store.record("doc:product:product-b:CMP-02", generation)
+    assert record_collection(root) == "product"
+    assert record_collection(requirement) == "requirements"
+    assert record_collection(component) == "registry/components"
+
+
+@pytest.mark.parametrize("stage", ["discovery", "design", "architecture"])
+def test_query_stage_includes_only_the_requested_product_root(projected, stage):
+    listed = projected["gateway"].call("query_stage", {"productId": "product-b", "stage": stage})
+    roots = [(item["id"], item["collection"]) for item in listed["documents"] if item["type"] == "Product"]
+    assert roots == [("doc:product:product-b:product-b", "product")]
+    assert not any(str(item["id"]).startswith("doc:product:product-a:") for item in listed["documents"])
+
+
+def test_search_filters_product_root_by_collection_and_stage(projected):
+    gateway = projected["gateway"]
+    by_collection = gateway.call("search", {"productId": "product-b", "query": "Product B", "collection": "product"})
+    by_stage = gateway.call("search", {"productId": "product-b", "query": "Product B", "stage": "discovery"})
+    collection_ids = {hit["id"] for hit in by_collection["hits"]}
+    stage_ids = {hit["id"] for hit in by_stage["hits"]}
+    assert "doc:product:product-b:product-b" in collection_ids
+    assert "doc:product:product-b:product-b" in stage_ids
+    assert all(hit_id != "doc:product:product-a:product-a" for hit_id in collection_ids | stage_ids)
 
 
 def test_query_stage_lists_architecture_documents(projected):

@@ -59,7 +59,7 @@ There is no `.env.example`. Settings load from the environment and an optional `
 | `runtime.py` | Hydration, SHACL, OWL-RL, reconcile, cluster and audit observe |
 | `gateway.py` | Read tools, SPARQL gate, registry tools, label filters |
 | `registry.py` | Knowledge registry listing and scope |
-| `stages.py` | Discovery, design, architecture contracts |
+| `stages.py` | Discovery, design, architecture contracts and collection resolve |
 | `store.py` | Memory and ClickHouse stores |
 | `watch.py` | Filesystem watch for local projector |
 | `metrics.py` | Prometheus counters and gauges |

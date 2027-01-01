@@ -30,7 +30,7 @@ Filesystem projector watch requires `watchfiles`. A normal `uvicorn[standard]` i
 .venv/bin/pytest -q
 ```
 
-Current working tree: ruff passes; pytest passes 48 tests.
+Current working tree: ruff passes; pytest passes 54 tests.
 
 ## Example corpus
 

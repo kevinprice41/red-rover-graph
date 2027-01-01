@@ -86,11 +86,11 @@ The first token must be `SELECT`, `ASK`, `CONSTRUCT`, `PREFIX`, or `BASE`. PREFI
 
 ### `search`
 
-Lexical search on the store or published chunks. Hits whose hub is not query-visible are dropped. Optional `stage` filters remaining hits whose collection is in the stage read set or whose record `stage` matches. Optional `collection` filters by `record_collection`.
+Lexical search on the store or published chunks. Hits whose hub is not query-visible are dropped. Optional `stage` filters remaining hits whose collection is in the stage read set or whose record `stage` matches. Optional `collection` filters by `record_collection`. A published product root resolves to collection `product`, so `collection=product` and a stage filter can return that root when the lexical query matches.
 
 ### `query_stage`
 
-Returns the stage contract and documents in that stage's read collections, excluding child rows. Product and foundation ids are kept. Documents the caller cannot query are omitted. See [stages.md](stages.md).
+Returns the stage contract and documents in that stage's read collections, excluding child rows. Product and foundation ids are kept. The requested product root is included with collection `product`. Documents the caller cannot query are omitted. See [stages.md](stages.md).
 
 ### `get_ontology`
 
