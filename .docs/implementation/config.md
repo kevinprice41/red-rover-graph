@@ -57,7 +57,7 @@ A source process with no env uses the filesystem lake at `examples`, memory stor
 | semantic-runtime | Same lake and ClickHouse host, user `knowledge_writer`, `OBSERVE_CLUSTER=false`, `SCRATCH_DIR=/tmp/oxigraph`, `HYDRATION_MAX_TRIPLES=200000`, `RECONCILE_INTERVAL=1m` |
 | semantic-gateway | Same lake and ClickHouse host, user `knowledge_reader`, `RUNTIME_URL=http://semantic-runtime.foundations.svc:8080` |
 
-All three set `ENVIRONMENT_ID=local`, `CLIENT_ID=local`, OTLP endpoint `http://collector-gateway.observability.svc:4317`, and local AWS keys. Local projector does not set `QUEUE_URL`.
+All three set `ENVIRONMENT_ID=acme-primary`, `CLIENT_ID=acme`, OTLP endpoint `http://collector-gateway.observability.svc:4317`, and local AWS keys `local-access` / `local-secret`. Local projector does not set `QUEUE_URL`. `red-rover-local/scripts/up.sh` later sets `REQUIRE_AUTH=true` plus issuer, JWKS, RBAC URL, and audience `semantic-gateway` on the gateway.
 
 ## Cluster profile
 
