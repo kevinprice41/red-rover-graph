@@ -74,9 +74,9 @@ spec:
                   name: clickhouse-users
                   key: loom_writer
             - name: ENVIRONMENT_ID
-              value: local
+              value: acme-primary
             - name: CLIENT_ID
-              value: local
+              value: acme
             - name: REQUIRE_AUTH
               value: "false"
             - name: AWS_ACCESS_KEY_ID
@@ -176,9 +176,9 @@ spec:
                   name: clickhouse-users
                   key: knowledge_writer
             - name: ENVIRONMENT_ID
-              value: local
+              value: acme-primary
             - name: CLIENT_ID
-              value: local
+              value: acme
             - name: REQUIRE_AUTH
               value: "false"
             - name: OBSERVE_CLUSTER
@@ -289,9 +289,9 @@ spec:
             - name: RUNTIME_URL
               value: http://semantic-runtime.foundations.svc:8080
             - name: ENVIRONMENT_ID
-              value: local
+              value: acme-primary
             - name: CLIENT_ID
-              value: local
+              value: acme
             - name: REQUIRE_AUTH
               value: "false"
             - name: AWS_ACCESS_KEY_ID

@@ -52,7 +52,8 @@ Local profile facts:
 | Image | `red-rover/graph:local`, pull IfNotPresent |
 | Store | ClickHouse `clickhouse-data.data.svc.cluster.local` |
 | Lake | S3 buckets `red-rover-local-foundation` and `red-rover-local-products` at `http://host.k3d.internal:9000` |
-| Auth | `REQUIRE_AUTH=false` |
+| Client and environment | `CLIENT_ID=acme`, `ENVIRONMENT_ID=acme-primary` |
+| Auth | `REQUIRE_AUTH=false` in the manifest. `red-rover-local/scripts/up.sh` later sets gateway `REQUIRE_AUTH=true` |
 | Observe | `OBSERVE_CLUSTER=false` |
 | Gateway NodePort | 30081 |
 | Projector NodePort | 30082 |
