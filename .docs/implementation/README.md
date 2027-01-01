@@ -41,7 +41,7 @@ Cluster GitOps lives in `red-rover-gitops`. Document buckets, the change queue, 
 | `examples/` | Seed lake used by tests and the default `LAKE_ROOT`. Factory `2026.12`, platform `env-184`, products `product-a` and `product-b` |
 | `deploy/local/` | Local Kubernetes profile: three processes in namespace `foundations`, NodePorts `30081`–`30083` |
 | `docker/Dockerfile` | `python:3.12-slim-bookworm` image. Example corpus copied to `/app/examples` |
-| `tests/` | Pytest suite. Current run: 48 passed |
+| `tests/` | Pytest suite. Current run: 54 passed |
 | `.github/workflows/` | CI, release image publish, and GitOps promotion |
 | `scripts/` | Local image build and GitOps pin script |
 
@@ -92,7 +92,7 @@ ClickHouse schema is migrated outside this repository by GitOps Job `clickhouse-
 Current working tree:
 
 - `ruff check src tests scripts` passes
-- `pytest -q` passes 48 tests
+- `pytest -q` passes 54 tests
 - CI also builds the `linux/arm64` image
 - Release publishes to ECR on `v*` tags
 - Promote opens a GitOps pull request that pins three `image:` lines in `platform/instances/knowledge.yaml`

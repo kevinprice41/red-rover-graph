@@ -48,10 +48,28 @@ Predicates: informedBy, conformsTo, governs, constrains, constrainedBy, allocate
 
 ## Collection resolve
 
-`record_collection` prefers the lake key: registry collections become `registry/<kind>`; otherwise the parent directory of a `.md` file. When the key is missing, local-id prefixes map to collections (`CLI-`, `IND-`, `WLD-`, `RUN-`, `SRC-`, `REQ-`, `FLOW-`, `CMP-`, `ADR-`, `SPEC-`, `OP-`, `SVC-`, `SYM-`, `SIG-`, `TEST-`, `IF-`, `PRIM-`, `STACK-`, `PLAT-`, `AGT-`, `SKL-`, `TOL-`, `WFL-`).
+`record_collection` asks `parse_key` first. A recognized lake key returns `Address.collection`. That maps `documentation/products/<product>/product.md` to `product`, a requirements page to `requirements`, and a product registry component to `registry/components`.
+
+When `parse_key` returns no address, the helper keeps the earlier fallbacks: registry collections become `registry/<kind>`; otherwise the parent directory of a `.md` file. Client design-system pages such as `documentation/clients/CLI-01/design-system/DS-01.md` stay on that parent-directory fallback and resolve to `design-system`. When the key is missing, local-id prefixes map to collections (`CLI-`, `IND-`, `WLD-`, `RUN-`, `SRC-`, `REQ-`, `FLOW-`, `CMP-`, `ADR-`, `SPEC-`, `OP-`, `SVC-`, `SYM-`, `SIG-`, `TEST-`, `IF-`, `PRIM-`, `STACK-`, `PLAT-`, `AGT-`, `SKL-`, `TOL-`, `WFL-`).
+
+```mermaid
+flowchart TB
+  Record["published record"]
+  Key["anchor.key"]
+  Parse{"parse_key(key)"}
+  Collection["Address.collection"]
+  Fallback["registry, parent directory, local-id prefixes"]
+  StageSet["stage read set"]
+
+  Record --> Key --> Parse
+  Parse -->|address| Collection
+  Parse -->|none| Fallback
+  Collection --> StageSet
+  Fallback --> StageSet
+```
 
 `in_stage` is true when the collection is in the stage read set, including foundation collections, or when the record `stage` field equals the stage id.
 
 `collections_for(stage, write=False)` returns reads plus foundation. `write=True` returns writes only.
 
-The gateway stage tools use the read set. This repository does not write documents.
+The gateway stage tools use the read set. Discovery, Design, and Architecture all read `product`, so a published product root appears in those stage lists with collection `product`. This repository does not write documents.

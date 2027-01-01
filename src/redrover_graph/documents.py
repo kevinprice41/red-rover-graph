@@ -440,6 +440,9 @@ def ensure_record_labels(record: dict[str, Any]) -> dict[str, Any]:
 
 def _collection_from_record(hub: str, record: dict[str, Any]) -> str:
     key = str((record.get("anchor") or {}).get("key") or "")
+    address = parse_key(key) if key else None
+    if address is not None:
+        return address.collection
     parts = key.split("/")
     if "registry" in parts:
         index = parts.index("registry")

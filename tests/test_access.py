@@ -45,6 +45,24 @@ NESTED = Access(
     grants=["rr:product:product-a", "rr:class:product"],
     denies=["rr:product:product-a:hub:architecture"],
 )
+ROOT_DENIED = Access(
+    sub="user-186",
+    actions={"read", "query"},
+    grants=["rr:product:product-b:hub:requirements", "rr:class:product"],
+    denies=[],
+)
+ROOT_LABEL = Access(
+    sub="user-187",
+    actions={"read", "query"},
+    grants=["rr:product:product-b:hub:product", "rr:class:product"],
+    denies=[],
+)
+ROOT_PRODUCT = Access(
+    sub="user-188",
+    actions={"read", "query"},
+    grants=["rr:product:product-b", "rr:class:product"],
+    denies=[],
+)
 
 MISSING_FOUNDATION = {
     "documentation/foundation/2026.12/decisions/ADR-DOMAIN-API.md": (
@@ -218,6 +236,24 @@ def test_ontology_allows_product_class_grant(published_a, monkeypatch):
     _stub_caller(monkeypatch, denied)
     with pytest.raises(PermissionError):
         gateway.call("get_ontology", {"productId": "product-a"})
+
+
+def test_query_stage_filters_product_root_by_label(projected, monkeypatch):
+    gateway: Gateway = projected["gateway"]
+    arguments = {"productId": "product-b", "stage": "discovery"}
+    root_id = "doc:product:product-b:product-b"
+
+    _stub_caller(monkeypatch, ROOT_DENIED)
+    denied = {item["id"] for item in gateway.call("query_stage", arguments)["documents"]}
+    assert root_id not in denied
+
+    _stub_caller(monkeypatch, ROOT_LABEL)
+    labeled = {item["id"] for item in gateway.call("query_stage", arguments)["documents"]}
+    assert root_id in labeled
+
+    _stub_caller(monkeypatch, ROOT_PRODUCT)
+    covered = {item["id"] for item in gateway.call("query_stage", arguments)["documents"]}
+    assert root_id in covered
 
 
 def test_labels_frontmatter_stored_and_not_a_predicate(settings):
