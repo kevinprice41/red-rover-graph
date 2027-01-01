@@ -93,7 +93,7 @@ Product manifests record `upstream.foundation` and `upstream.platform` from the 
 
 ## What the gateway reads
 
-Every tool call authenticates, optionally authorizes a product, resolves the published generation, and dispatches a method named after the tool. Unknown tools raise `PermissionError`. Auth failures raise `AuthError`. Missing records raise `KeyError`. Bad arguments raise `ValueError`.
+Every tool call authenticates, optionally authorizes a product, resolves the published generation, dispatches a method named after the tool, and filters by caller access. Unknown tools raise `PermissionError`. Token failures raise `AuthError`. Product-scope, RBAC, and label misses raise `AccessError`. Missing records raise `KeyError`. Bad arguments raise `ValueError`.
 
 The cluster service is `semantic-gateway.foundations.svc:8080`. There is no public ingress in this repository or in the GitOps knowledge instance.
 

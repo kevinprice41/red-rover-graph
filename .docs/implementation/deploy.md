@@ -33,7 +33,7 @@ GitOps `platform/instances/knowledge.yaml` is the review profile. This repositor
 | Gateway callers | namespace `foundations` |
 | Exposure | no Ingress, LoadBalancer, or NodePort |
 | Volumes | emptyDir only. Runtime scratch `/var/lib/oxigraph` 2Gi |
-| Auth | `REQUIRE_AUTH=true` |
+| Auth | Gateway `REQUIRE_AUTH=true`. Projector and runtime `REQUIRE_AUTH=false` |
 | Store | ClickHouse, schema from Job `clickhouse-migrate` |
 
 Promote script `scripts/promote-gitops.py` rewrites every `image:` line in `platform/instances/knowledge.yaml` and requires exactly three replacements.
@@ -47,7 +47,7 @@ Promote script `scripts/promote-gitops.py` rewrites every `image:` line in `plat
 3. `pytest -q`
 4. Build `linux/arm64` image `red-rover/graph:ci` without push
 
-Current ruff run fails three `E501` lines, so CI lint fails on this working tree until those lines are shortened.
+Current ruff run passes on this working tree.
 
 ## Release
 

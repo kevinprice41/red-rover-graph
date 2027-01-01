@@ -1,8 +1,8 @@
 # Tests
 
-Pytest suite under `tests/`. `pythonpath` is `src`. Current run: **39 passed**.
+Pytest suite under `tests/`. `pythonpath` is `src`. Current run: **48 passed**.
 
-`conftest.py` copies `examples/` into a temp lake, deletes prior projections, and builds a `projected` fixture: memory store, `project_all()`, `recompute("product-b")`, and a gateway that shares that store.
+`conftest.py` copies `examples/` into a temp lake, deletes prior projections, and builds a `projected` fixture: memory store, `project_all()`, `recompute("product-b")`, and a gateway that shares that store. Fixture settings set `REQUIRE_AUTH=False`.
 
 ## Coverage
 
@@ -14,6 +14,7 @@ Pytest suite under `tests/`. `pythonpath` is `src`. Current run: **39 passed**.
 | `test_runtime.py` | 3 | Recompute writes validation, unauthenticated listener is `reconciliation.policy`, hydration bound keeps previous derived rows |
 | `test_gateway.py` | 16 | Document and neighborhood, neighborhood vocabulary required, write tool rejected, SPARQL update rejected, validation pending then ready, coverage keys, registry kinds and bands, layer/band/stage/kind/query filters, foundation scope hides customer entries, customer scope requires product, registry entry scope, impact and provenance, harnessId on registry entries |
 | `test_http.py` | 2 | Health, ready, and metrics on all three apps. REST after HTTP project may return 200 or 404 because separate apps do not share memory |
+| `test_access.py` | 9 | Unsigned token is 401 against a JWKS fixture, Alex reads requirements and not architecture, Blair reads architecture and not requirements, search returns only allowed records, nested deny hides architecture, SPARQL omits denied hub ids, neighborhood omits an edge to a denied node and raises `PermissionError` for a denied start hub, `get_ontology` allows `rr:class:product` and denies a nested hub-only grant, frontmatter labels stored on the record and not treated as a predicate |
 
 ## Gaps
 
@@ -21,23 +22,22 @@ The suite does not cover:
 
 - S3 lake or SQS consume
 - ClickHouse store hydrate
-- JWT verify against JWKS
+- Live RBAC HTTP load
 - Filesystem watch
 - Cluster observe
 - MCP routes
 - Runtime HTTP SPARQL keyword gate
 - `CLIENT_ID`, `RUNTIME_URL`, `PROJECTIONS_PREFIX` unused-path behavior
+- HTTP 403 mapping for product-scope or label misses
 
 ## Current check results
 
 ```text
 ruff check src tests scripts
-  E501 src/redrover_graph/stages.py:26
-  E501 src/redrover_graph/stages.py:55
-  E501 src/redrover_graph/store.py:350
+  All checks passed!
 
 pytest -q
-  39 passed
+  48 passed
 ```
 
 CI runs the same ruff and pytest commands, then builds the linux/arm64 image.

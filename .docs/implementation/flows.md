@@ -76,21 +76,33 @@ The gateway `query_sparql` path hydrates in the gateway process and does not cal
 sequenceDiagram
   participant Caller
   participant GW as Gateway
-  participant Auth
+  participant JWKS
+  participant RBAC
   participant Lake
   participant Store
   Caller->>GW: POST /v1/tools/get_document
-  GW->>Auth: authenticate and authorize product
+  alt REQUIRE_AUTH=true
+    GW->>JWKS: signing key
+    GW->>GW: verify JWT
+    GW->>RBAC: GET /v1/subjects/{sub}/access
+    RBAC-->>GW: actions, grants, denies
+  else REQUIRE_AUTH=false
+    GW->>GW: local caller, grant rr
+  end
+  GW->>GW: authorize product
   GW->>Lake: published_manifest
   GW->>Store: record or PublishedView
+  GW->>GW: require read on record labels
   GW-->>Caller: record and projectionVersion
 ```
+
+A missing or invalid token returns 401. A product-scope or label miss returns 403. Local and test processes keep `REQUIRE_AUTH=false`.
 
 ## Local cluster deploy
 
 `scripts/local-build.sh` builds `red-rover/graph:local`, imports it into `k3d-<CLUSTER_NAME>-server-0`, applies `deploy/local`, restarts the three Deployments, and waits up to 180 seconds each.
 
-Local processes use ClickHouse and MinIO. Auth is off. NodePorts expose gateway 30081, projector 30082, runtime 30083.
+Local processes use ClickHouse and MinIO. Auth is off (`REQUIRE_AUTH=false`). NodePorts expose gateway 30081, projector 30082, runtime 30083. Projector and runtime stay unauthenticated in local and cluster profiles.
 
 ## Image promotion
 

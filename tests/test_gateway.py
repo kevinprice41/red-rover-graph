@@ -125,7 +125,7 @@ def test_query_registry_customer_scope_requires_product(projected):
 def test_get_registry_entry_respects_scope(projected):
     platform = projected["gateway"].call("get_registry_entry", {"id": "AGT-RESEARCH"})
     assert platform["id"] == "doc:foundation:2026.12:AGT-RESEARCH"
-    with pytest.raises((AuthError, KeyError)):
+    with pytest.raises((AuthError, KeyError, PermissionError)):
         projected["gateway"].call("get_registry_entry", {"id": "doc:product:product-b:CMP-02"})
     hold = projected["gateway"].call(
         "get_registry_entry",

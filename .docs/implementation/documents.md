@@ -20,7 +20,7 @@ Level-2 headings split sections. Markdown tables under a heading become named ro
 
 ## Edges
 
-Envelope keys other than `id`, `type`, `name`, `status`, `schemaVersion` that hold lists are candidate predicates.
+Envelope keys other than `id`, `type`, `name`, `status`, `schemaVersion`, `labels` that hold lists are candidate predicates. `labels` is envelope metadata. It is not an asserted predicate and does not record `schema.closed`.
 
 - A list key outside the allowed vocabulary records `schema.closed`.
 - A list key in the asserted vocabulary but outside the merged ontology records `ontology.predicate`.
@@ -34,9 +34,31 @@ Wikilinks `[[token]]` anywhere in the body become `references` edges when that p
 
 Markdown hrefs: `foundation:` tokens stay as written. A path ending in `product.md` is ignored. Other `.md` names drop the suffix.
 
+## Labels
+
+Parse resolves labels with `resolve_labels`: default labels for the address, then frontmatter `labels`. A string frontmatter value becomes a one-item list. Duplicates are dropped in first-seen order.
+
+Default product labels:
+
+- `rr:product:<productId>`
+- `rr:product:<productId>:hub`
+- `rr:product:<productId>:hub:<collection>`
+- `rr:class:product`
+- `rr:product:<productId>:registry:<kind>` when the collection is a registry kind
+
+Default foundation labels:
+
+- `rr:foundation`
+- `rr:foundation:hub`
+- `rr:foundation:hub:<collection>`
+- `rr:class:internal`
+- `rr:foundation:registry:<kind>` when the collection is a registry kind
+
+`labels_for_hub` prefers a non-empty stored `labels` list. Otherwise it parses the record anchor key, then falls back to hub-id defaults. `ensure_record_labels` writes that list onto the record at read time when labels can be derived.
+
 ## Record shape
 
-`Document.record(generation)` copies scalar envelope fields, then sets `id`, `type` from the collection class, `view`, `generation`, `anchor` (`bucket`, `key`, `versionId`, `contentHash`), and table row lists.
+`Document.record(generation)` copies scalar envelope fields, then sets `id`, `type` from the collection class, `view`, `generation`, `anchor` (`bucket`, `key`, `versionId`, `contentHash`), table row lists, and `labels`.
 
 `content_hash` is `sha256:` plus the SHA-256 of the raw file.
 

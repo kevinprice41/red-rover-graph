@@ -8,7 +8,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from redrover_graph.auth import AuthError
+from redrover_graph.auth import AccessError, AuthError
 from redrover_graph.config import Settings, load_settings
 from redrover_graph.gateway import READ_TOOLS, Gateway
 from redrover_graph.metrics import READY, REQUESTS, metrics_payload
@@ -112,6 +112,8 @@ def gateway_app(settings: Settings | None = None) -> FastAPI:
             return gateway.call(tool, arguments, authorization)
         except AuthError as exc:
             raise HTTPException(status_code=401, detail=str(exc)) from exc
+        except AccessError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
         except PermissionError as exc:
             raise HTTPException(status_code=403, detail=str(exc)) from exc
         except KeyError as exc:

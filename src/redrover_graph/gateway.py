@@ -5,9 +5,10 @@ from __future__ import annotations
 from copy import copy
 from typing import Any
 
-from redrover_graph.auth import AuthError, Caller, authenticate, authorize_product
+from redrover_graph.auth import Access, AccessError, Caller, allowed, authenticate, authorize_product, local_access
 from redrover_graph.config import Settings
-from redrover_graph.identity import FOUNDATION_HOPS, TRANSITIVE, registry_kind
+from redrover_graph.documents import ensure_record_labels, labels_for_hub
+from redrover_graph.identity import FOUNDATION_HOPS, TRANSITIVE, from_urn, registry_kind
 from redrover_graph.lake import Lake, open_lake
 from redrover_graph.ontology import (
     OntologyError,
@@ -72,12 +73,12 @@ class Gateway:
         caller = authenticate(self.settings, authorization)
         product_id = arguments.get("productId") or arguments.get("product_id")
         authorize_product(caller, product_id)
-        reader = self
+        reader = copy(self)
+        reader._caller = caller
         pointer = None
         if product_id:
             pointer = published_manifest(self.lake, product_id, arguments.get("generation"))
             arguments = {**arguments, "generation": pointer["generation"]}
-            reader = copy(self)
             reader._read_manifest = pointer
             if "upstream" in pointer:
                 reader.store = PublishedView(self.store, self.lake, pointer)
@@ -94,6 +95,7 @@ class Gateway:
     def get_document(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
         record = self._visible_record(hub, generation, product_id)
+        self._require_read(record)
         payload: dict[str, Any] = {"record": record}
         if arguments.get("includeBody") or arguments.get("format") == "markdown":
             payload["body"] = self._markdown(record, generation)
@@ -104,6 +106,7 @@ class Gateway:
     def get_structure(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
         record = self._visible_record(hub, generation, product_id)
+        self._require_read(record)
         tables = {key: value for key, value in record.items() if isinstance(value, list)}
         return {"id": hub, "tables": tables}
 
@@ -111,26 +114,30 @@ class Gateway:
         if not arguments.get("predicates") and not arguments.get("vocabulary"):
             raise ValueError("traverse without a vocabulary filter is rejected")
         product_id, generation, hub = self._scope(arguments)
+        self._require_query_hub(hub, generation)
         hops = int(arguments.get("hops") or 2)
         hops = max(1, min(hops, 3))
         predicates = set(arguments.get("predicates") or arguments.get("vocabulary") or [])
-        return {"id": hub, "hops": hops, "edges": self._walk(hub, generation, product_id, predicates, hops)}
+        edges = self._filter_edges(self._walk(hub, generation, product_id, predicates, hops), generation)
+        return {"id": hub, "hops": hops, "edges": edges}
 
     def traverse(self, arguments: dict[str, Any]) -> dict[str, Any]:
         predicate = arguments.get("predicate")
         if not predicate:
             raise ValueError("traverse requires a predicate")
         product_id, generation, hub = self._scope(arguments)
+        self._require_query_hub(hub, generation)
         transitive = bool(arguments.get("transitive")) and predicate in TRANSITIVE
         hops = 8 if transitive else 1
         return {
             "id": hub,
             "predicate": predicate,
-            "edges": self._walk(hub, generation, product_id, {predicate}, hops),
+            "edges": self._filter_edges(self._walk(hub, generation, product_id, {predicate}, hops), generation),
         }
 
     def continue_in_foundation(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
+        self._require_query_hub(hub, generation)
         predicate = arguments.get("predicate")
         if predicate not in FOUNDATION_HOPS:
             raise ValueError(
@@ -145,18 +152,23 @@ class Gateway:
         targets = []
         for edge in edges:
             record = self.store.record(edge["object"], generation) or self._foundation_record(edge["object"])
+            if not self._hub_visible(hub, generation, action="query") or not self._hub_visible(str(edge["object"]), generation, action="query"):
+                continue
+            if record:
+                record = ensure_record_labels(dict(record))
             targets.append({"edge": edge, "record": record})
         return {"id": hub, "targets": targets}
 
     def get_symbol(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
         record = self._visible_record(hub, generation, product_id)
+        self._require_read(record)
         edges = [
             edge
             for edge in self.store.edges(generation, product_id)
             if edge["subject"] == hub and edge["relation"] == "implements"
         ]
-        return {"record": record, "implements": edges, "revision": record.get("revision")}
+        return {"record": record, "implements": self._filter_edges(edges, generation), "revision": record.get("revision")}
 
     def coverage(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, _hub = self._scope(arguments, require_id=False)
@@ -168,17 +180,26 @@ class Gateway:
         unmet = [
             row["id"]
             for row in records
-            if row.get("type") == "Requirement" and row.get("status") == "approved" and row["id"] not in specifies
+            if row.get("type") == "Requirement"
+            and row.get("status") == "approved"
+            and row["id"] not in specifies
+            and self._record_visible(row, action="query")
         ]
         unverified = [
             row["id"]
             for row in records
-            if row.get("type") == "Requirement" and row.get("status") == "approved" and row["id"] not in verifies
+            if row.get("type") == "Requirement"
+            and row.get("status") == "approved"
+            and row["id"] not in verifies
+            and self._record_visible(row, action="query")
         ]
         decisions = [
             row["id"]
             for row in self.store.records(generation)
-            if row.get("type") == "Decision" and row["id"].startswith("doc:foundation:") and row["id"] not in conforms
+            if row.get("type") == "Decision"
+            and row["id"].startswith("doc:foundation:")
+            and row["id"] not in conforms
+            and self._record_visible(row, action="query")
         ]
         digest = []
         for finding in (self._pointer(product_id) or {}).get("findings") or []:
@@ -200,9 +221,10 @@ class Gateway:
             derived = "ready"
         elif validation and not pointer.get("publishedAt"):
             derived = "ready"
+        findings = self.store.findings(product_id, generation) if derived == "ready" else []
         return {
-            "manifestFindings": pointer.get("findings") or [],
-            "findings": self.store.findings(product_id, generation) if derived == "ready" else [],
+            "manifestFindings": self._filter_findings(pointer.get("findings") or [], generation),
+            "findings": self._filter_findings(findings, generation),
             "validation": validation if derived == "ready" else None,
             "derived": derived,
         }
@@ -210,6 +232,7 @@ class Gateway:
     def get_context(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
         record = self._visible_record(hub, generation, product_id)
+        self._require_read(record)
         context = self._jsonld(record, generation, product_id)
         if arguments.get("includeBody"):
             context["body"] = self._markdown(record, generation)
@@ -229,11 +252,17 @@ class Gateway:
                 raise ValueError(f"SPARQL {banned} is rejected")
         product_id = arguments.get("productId")
         generation = arguments.get("generation")
-        return self.runtime.query(product_id, query, generation)
+        result = self.runtime.query(product_id, query, generation)
+        result["results"] = self._filter_sparql(result.get("results") or [], generation)
+        return result
 
     def search(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, _hub = self._scope(arguments, require_id=False)
-        hits = self.store.search(str(arguments.get("query") or ""), generation, product_id)
+        hits = [
+            hit
+            for hit in self.store.search(str(arguments.get("query") or ""), generation, product_id)
+            if self._hub_visible(str(hit.get("id") or ""), generation, action="query")
+        ]
         stage = arguments.get("stage")
         collection = arguments.get("collection")
         if stage:
@@ -270,6 +299,8 @@ class Gateway:
                 continue
             if record_collection(record) not in allowed and not in_stage(record, stage):
                 continue
+            if not self._record_visible(record, action="query"):
+                continue
             documents.append(
                 {
                     "id": identifier,
@@ -289,6 +320,7 @@ class Gateway:
         }
 
     def get_ontology(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        self._require_ontology()
         product_id = arguments.get("productId") or arguments.get("product_id")
         release = str(arguments.get("factoryRelease") or arguments.get("release") or "")
         if product_id:
@@ -308,6 +340,7 @@ class Gateway:
 
     def analyze_impact(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
+        self._require_query_hub(hub, generation)
         hops = int(arguments.get("hops") or 4)
         hops = max(1, min(hops, 8))
         edges = [
@@ -332,6 +365,8 @@ class Gateway:
                 break
         affected = []
         by_view: dict[str, list[str]] = {}
+        denied = {identifier for identifier in seen if not self._hub_visible(identifier, generation, action="query")}
+        seen -= denied
         for identifier in sorted(seen):
             record = self.store.record(identifier, generation) or self._foundation_record(identifier) or {}
             view = str(record.get("view") or "")
@@ -347,7 +382,7 @@ class Gateway:
                 by_view.setdefault(view, []).append(identifier)
         unique_edges = []
         keys = set()
-        for edge in collected:
+        for edge in self._filter_edges(collected, generation):
             key = (edge["subject"], edge["relation"], edge["object"])
             if key in keys:
                 continue
@@ -365,6 +400,7 @@ class Gateway:
     def get_provenance(self, arguments: dict[str, Any]) -> dict[str, Any]:
         product_id, generation, hub = self._scope(arguments)
         record = self._visible_record(hub, generation, product_id)
+        self._require_read(record)
         pointer = self._pointer(product_id) or {}
         findings = [
             finding
@@ -402,6 +438,12 @@ class Gateway:
             pin=pin,
             stage=str(stage) if stage else None,
         )
+        generation_for_labels = generation
+        entries = [
+            entry
+            for entry in entries
+            if self._hub_visible(str(entry.get("id") or ""), generation_for_labels, action="query")
+        ]
         return {
             "productId": product_id,
             "generation": generation,
@@ -425,7 +467,10 @@ class Gateway:
         if record is None:
             raise KeyError(hub)
         if not in_query_scope(record, product_id=product_id, pin=pin):
-            raise AuthError("registry entry is outside the requested scope")
+            raise AccessError("registry entry is outside the requested scope")
+        record = ensure_record_labels(dict(record))
+        if not self._record_visible(record, action="read"):
+            raise AccessError("caller access does not cover the requested labels")
         kind = registry_kind(str(record.get("type") or ""))
         if kind is None:
             raise ValueError(f"{hub} is not a registry entry")
@@ -440,6 +485,7 @@ class Gateway:
             ]
         if hub.startswith("doc:foundation:"):
             edges.extend(self._foundation_registry_edges(hub, generation, product_id or "", edges))
+        edges = self._filter_edges(edges, generation)
         layer, band = registry_band(record)
         return {
             "id": hub,
@@ -460,7 +506,7 @@ class Gateway:
         product_id = arguments.get("productId") or arguments.get("product_id")
         scope = str(arguments.get("scope") or "")
         if caller and caller.foundation_only and product_id:
-            raise AuthError("product scope does not include the requested product")
+            raise AccessError("product scope does not include the requested product")
         if scope in {"customer", "solution", "product"} and not product_id:
             raise ValueError("customer registry scope requires productId")
         if require_id and not (arguments.get("id") or arguments.get("hubId")):
@@ -509,8 +555,8 @@ class Gateway:
         if record is None:
             raise KeyError(hub)
         if hub.startswith("doc:product:") and f":{product_id}:" not in hub:
-            raise AuthError("record is outside the requested product")
-        return record
+            raise AccessError("record is outside the requested product")
+        return ensure_record_labels(dict(record))
 
     def _markdown(self, record: dict[str, Any], generation: int) -> str:
         anchor = record.get("anchor") or {}
@@ -539,6 +585,8 @@ class Gateway:
         }
         for edge in self.store.edges(generation, product_id):
             if edge["subject"] != hub:
+                continue
+            if not self._hub_visible(str(edge["object"]), generation, action="query"):
                 continue
             payload.setdefault(edge["relation"], []).append(edge["object"])
         return payload
@@ -638,6 +686,90 @@ class Gateway:
             if record:
                 return record, candidate
         return None, hub
+
+    def _access(self) -> Access:
+        caller = getattr(self, "_caller", None)
+        if caller is not None and caller.access is not None:
+            return caller.access
+        if not self.settings.require_auth:
+            return local_access()
+        raise AccessError("access miss")
+
+    def _record_visible(self, record: dict[str, Any], *, action: str) -> bool:
+        labeled = ensure_record_labels(dict(record))
+        labels = list(labeled.get("labels") or [])
+        access = self._access()
+        if action == "read":
+            return allowed(access, "read", labels)
+        return allowed(access, "query", labels) or allowed(access, "read", labels)
+
+    def _hub_visible(self, hub: str, generation: int | None, *, action: str) -> bool:
+        if not hub:
+            return False
+        record = None
+        if generation is not None:
+            record = self.store.record(hub, generation)
+        if record is None:
+            record = self._foundation_record(hub)
+        if record is None:
+            labels = labels_for_hub(hub, {"id": hub})
+            access = self._access()
+            if action == "read":
+                return allowed(access, "read", labels)
+            return allowed(access, "query", labels) or allowed(access, "read", labels)
+        return self._record_visible(record, action=action)
+
+    def _require_read(self, record: dict[str, Any]) -> None:
+        if not self._record_visible(record, action="read"):
+            raise AccessError("caller access does not cover the requested labels")
+
+    def _require_query_hub(self, hub: str, generation: int | None) -> None:
+        if not self._hub_visible(hub, generation, action="query"):
+            raise AccessError("caller access does not cover the requested labels")
+
+    def _require_ontology(self) -> None:
+        access = self._access()
+        for labels in (["rr:class:product"], ["rr:foundation"]):
+            if allowed(access, "query", labels) or allowed(access, "read", labels):
+                return
+        raise AccessError("caller access does not cover the requested labels")
+
+    def _filter_edges(self, edges: list[dict[str, Any]], generation: int | None) -> list[dict[str, Any]]:
+        visible = []
+        for edge in edges:
+            subject = str(edge.get("subject") or "")
+            obj = str(edge.get("object") or "")
+            if self._hub_visible(subject, generation, action="query") and self._hub_visible(obj, generation, action="query"):
+                visible.append(edge)
+        return visible
+
+    def _filter_findings(self, findings: list[dict[str, Any]], generation: int | None) -> list[dict[str, Any]]:
+        kept = []
+        for finding in findings:
+            subject = str(finding.get("subject") or "")
+            if not subject or self._hub_visible(subject, generation, action="query"):
+                kept.append(finding)
+        return kept
+
+    def _filter_sparql(self, rows: list[dict[str, Any]], generation: int | None) -> list[dict[str, Any]]:
+        kept = []
+        for row in rows:
+            hubs = [_hub_from_binding(value) for value in row.values()]
+            if any(hub and not self._hub_visible(hub, generation, action="query") for hub in hubs):
+                continue
+            kept.append(row)
+        return kept
+
+
+def _hub_from_binding(value: Any) -> str | None:
+    text = from_urn(str(value or ""))
+    if text.startswith("doc:"):
+        return text
+    if "doc:" in text:
+        start = text.index("doc:")
+        token = text[start:].split()[0].rstrip(">")
+        return token if token.startswith("doc:") else None
+    return None
 
 
 def sparql_allowed(query: str) -> bool:
