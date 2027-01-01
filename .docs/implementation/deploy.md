@@ -17,7 +17,7 @@ CI and release build `linux/arm64`.
 
 ## Local profile
 
-`deploy/local` applies namespace `knowledge` with three ServiceAccounts, three Deployments, three NodePort Services, and PodMonitor `knowledge`. Details are in [local.md](local.md).
+`deploy/local` applies namespace `foundations` with three ServiceAccounts, three Deployments, three NodePort Services, and PodMonitor `knowledge`. Details are in [local.md](local.md).
 
 ## Cluster contract
 
@@ -25,12 +25,12 @@ GitOps `platform/instances/knowledge.yaml` is the review profile. This repositor
 
 | Item | Value |
 | --- | --- |
-| Namespace | `knowledge` |
+| Namespace | `foundations` |
 | Processes | projector, semantic-runtime, semantic-gateway |
 | Image | `red-rover/graph:pin-at-release` until promotion pins a digest |
 | Replicas | 1 each |
 | Services | ClusterIP 8080 |
-| Gateway callers | namespaces `apps` and `agents` |
+| Gateway callers | namespace `foundations` |
 | Exposure | no Ingress, LoadBalancer, or NodePort |
 | Volumes | emptyDir only. Runtime scratch `/var/lib/oxigraph` 2Gi |
 | Auth | `REQUIRE_AUTH=true` |

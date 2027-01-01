@@ -32,7 +32,7 @@ Cluster manifests, ClickHouse migrations, and network policy live in `red-rover-
 | Semantic runtime | `python -m redrover_graph runtime` | `knowledge` |
 | Semantic gateway | `python -m redrover_graph gateway` | Nothing in the graph |
 
-The cluster service is `semantic-gateway.knowledge.svc:8080`. There is no public ingress.
+The cluster service is `semantic-gateway.foundations.svc:8080`. There is no public ingress.
 
 ## Local
 

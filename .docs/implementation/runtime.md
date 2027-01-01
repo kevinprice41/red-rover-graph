@@ -73,7 +73,7 @@ Cluster observe runs only when `OBSERVE_CLUSTER` is true. It loads in-cluster co
 
 Decision observe runs only when `STORE_BACKEND=clickhouse` and the store is `ClickHouseStore`. It reads up to 500 `audit.otel_logs` rows with `red-rover.record=audit`. Rows whose action is `reconcile` or whose resource does not start with `doc:` are skipped. Written predicate is `red-rover:observedDecision`. Any exception returns no rows.
 
-Local Kubernetes sets `OBSERVE_CLUSTER=false`. Cluster sets `true` and mounts a ServiceAccount token on the runtime. Role `knowledge-runtime-observe` in namespace `apps` allows get, list, and watch on Deployments, Services, and Ingresses.
+Local Kubernetes sets `OBSERVE_CLUSTER=false`. Cluster sets `true` and mounts a ServiceAccount token on the runtime. Role `knowledge-runtime-observe` in namespace `acme` allows get, list, and watch on Deployments, Services, and Ingresses. `OBSERVE_NAMESPACE` is unset, so the process default remains `apps`.
 
 ## Policy audit
 
